@@ -1,0 +1,42 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #fafafa;
+  color: #171717;
+  font-family: Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+button, input {
+  font: inherit;
+}
+
+nav a {
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: #c09200;
+}
+
+section {
+  scroll-margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  header nav {
+    gap: 10px !important;
+    font-size: 12px;
+  }
+}
