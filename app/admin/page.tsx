@@ -4,31 +4,39 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 export default function AdminPage() {
+  const [message, setMessage] = useState("Checking administrator access...");
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("Checking access...");
 
   useEffect(() => {
     async function checkAdmin() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
 
-      if (!user) {
+      const session = sessionData.session;
+
+      if (sessionError || !session) {
         window.location.href = "/login";
         return;
       }
 
       const { data, error } = await supabase
         .from("admin_users")
-        .select("user_id")
-        .eq("user_id", user.id)
+        .select("user_id, role")
+        .eq("user_id", session.user.id)
         .maybeSingle();
 
-      if (error || !data) {
-        setMessage("You do not have administrator access.");
+      if (error) {
+        setMessage("Database error: " + error.message);
         return;
       }
 
-      setEmail(user.email ?? "");
-      setMessage("Welcome to your DATAPAPA administration dashboard.");
+      if (!data || data.role !== "admin") {
+        setMessage("Administrator access not recognised.");
+        return;
+      }
+
+      setEmail(session.user.email ?? "");
+      setMessage("Welcome! Your administrator access is confirmed.");
     }
 
     checkAdmin();
