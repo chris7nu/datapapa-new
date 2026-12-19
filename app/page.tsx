@@ -2,13 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-
-const networks = [
-  { name: "MTN", color: "#f4c400", note: "Fast and reliable bundles" },
-  { name: "Telecel", color: "#e53935", note: "Stay connected for less" },
-  { name: "AT", color: "#1976d2", note: "Affordable data options" },
-];
 
 type Package = {
   id: string;
@@ -18,25 +13,25 @@ type Package = {
   is_active: boolean;
 };
 
+const networks = [
+  { name: "MTN", color: "#f4c400" },
+  { name: "Telecel", color: "#e53935" },
+  { name: "AT", color: "#1976d2" },
+];
+
 export default function Home() {
   const [packages, setPackages] = useState<Package[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadPackages() {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("packages")
         .select("id, network, bundle_gb, price, is_active")
         .eq("is_active", true)
         .order("bundle_gb", { ascending: true });
 
-      if (error) {
-        setError("Unable to load data packages. Please try again later.");
-      } else {
-        setPackages(data || []);
-      }
-
+      setPackages(data || []);
       setLoading(false);
     }
 
@@ -44,175 +39,66 @@ export default function Home() {
   }, []);
 
   return (
-    <main style={{ fontFamily: "Arial, sans-serif", color: "#171717" }}>
-      <header style={{
-        padding: "22px 6%",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: 15,
-        background: "#fff",
-        borderBottom: "1px solid #eee"
-      }}>
-        <h2>DATA<span style={{ color: "#d6a400" }}>PAPA</span></h2>
-        <nav style={{ display: "flex", gap: 18 }}>
-          <a href="#networks">Networks</a>
-          <a href="#packages">Packages</a>
-          <a href="/login">Admin</a>
-        </nav>
+    <main style={{ fontFamily: "Arial, sans-serif", color: "#172033", background: "#f7f8fc", minHeight: "100vh" }}>
+      <header style={{ background: "#101827", color: "white", padding: "20px 6%", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 15 }}>
+        <h2 style={{ margin: 0, fontSize: 25 }}>DATAPAPA</h2>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <Link href="/login" style={{ color: "white", textDecoration: "none", padding: "10px 15px" }}>Login</Link>
+          <Link href="/signup" style={{ background: "#f4c400", color: "#111827", textDecoration: "none", padding: "11px 16px", borderRadius: 8, fontWeight: "bold" }}>Create Account</Link>
+        </div>
       </header>
 
-      <section style={{
-        padding: "85px 7%",
-        background: "#fff",
-        minHeight: 350
-      }}>
-        <p style={{ color: "#a47b00", fontWeight: "bold" }}>
-          YOUR DATA. YOUR WAY.
+      <section style={{ textAlign: "center", padding: "65px 20px 45px" }}>
+        <p style={{ color: "#b58a00", fontWeight: "bold", letterSpacing: 2 }}>WELCOME TO DATAPAPA</p>
+        <h1 style={{ fontSize: "clamp(36px, 7vw, 58px)", margin: "12px 0", color: "#101827" }}>Data Made Affordable</h1>
+        <p style={{ color: "#667085", fontSize: 17, maxWidth: 550, margin: "0 auto 25px" }}>
+          Get affordable data bundles with a simple and convenient ordering experience.
         </p>
-
-        <h1 style={{
-          fontSize: "clamp(42px, 7vw, 68px)",
-          maxWidth: 700,
-          margin: "15px 0"
-        }}>
-          Data Made <span style={{ color: "#d6a400" }}>Affordable.</span>
-        </h1>
-
-        <p style={{ color: "#666", fontSize: 18, lineHeight: 1.7 }}>
-          Get connected with affordable data bundles from your
-          preferred network. Simple ordering, clear prices and
-          dependable service.
+        <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
+          <Link href="/signup" style={{ background: "#f4c400", color: "#111827", padding: "14px 23px", borderRadius: 9, textDecoration: "none", fontWeight: "bold" }}>Create Account</Link>
+          <Link href="/checkout" style={{ background: "#101827", color: "white", padding: "14px 23px", borderRadius: 9, textDecoration: "none", fontWeight: "bold" }}>Buy as Guest</Link>
+        </div>
+        <p style={{ marginTop: 17, color: "#667085" }}>
+          Already have an account? <Link href="/login" style={{ color: "#111827", fontWeight: "bold" }}>Login here</Link>
         </p>
-
-        <a href="#networks" style={{
-          display: "inline-block",
-          background: "#171717",
-          color: "white",
-          padding: "15px 24px",
-          borderRadius: 10,
-          textDecoration: "none",
-          marginTop: 15
-        }}>
-          Explore data bundles
-        </a>
       </section>
 
-      <section id="networks" style={{ padding: "45px 6%" }}>
-        <h2>Choose your network</h2>
-        <p style={{ color: "#777" }}>Select your preferred network.</p>
+      <section style={{ padding: "25px 6% 60px", maxWidth: 1100, margin: "auto" }}>
+        <h2 style={{ textAlign: "center", marginBottom: 25 }}>Choose Your Network</h2>
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))",
-          gap: 16
-        }}>
-          {networks.map(network => (
-            <a key={network.name} href={`#${network.name}`}
-              style={{
-                background: "white",
-                border: "1px solid #eee",
-                borderRadius: 16,
-                padding: 22,
-                textDecoration: "none",
-                color: "#171717"
-              }}>
-              <span style={{
-                display: "inline-block",
-                width: 13,
-                height: 13,
-                borderRadius: "50%",
-                background: network.color
-              }} />
-              <h3>{network.name === "AT" ? "AirtelTigo" : network.name}</h3>
-              <p style={{ color: "#777" }}>{network.note}</p>
-            </a>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 15 }}>
+          {networks.map((network) => (
+            <div key={network.name} style={{ background: "white", padding: 22, borderRadius: 13, textAlign: "center", boxShadow: "0 3px 12px #0000000c" }}>
+              <span style={{ display: "inline-block", width: 13, height: 13, borderRadius: "50%", background: network.color, marginRight: 8 }} />
+              <strong>{network.name === "AT" ? "AirtelTigo" : network.name}</strong>
+            </div>
           ))}
         </div>
-      </section>
 
-      <section id="packages" style={{ padding: "30px 6% 65px" }}>
-        <h2>Available data bundles</h2>
-        <p style={{ color: "#777" }}>
-          Choose your preferred bundle at an affordable price.
-        </p>
+        <h2 style={{ textAlign: "center", margin: "45px 0 25px" }}>Available Data Bundles</h2>
 
-        {loading && <p>Loading available packages...</p>}
-
-        {error && <p style={{ color: "#c62828" }}>{error}</p>}
-
-        {!loading && !error && packages.length === 0 && (
-          <p>No active packages are available at the moment.</p>
-        )}
-
-        {networks.map(network => {
-          const networkPackages = packages.filter(
-            item => item.network.toLowerCase() === network.name.toLowerCase()
-          );
-
-          if (networkPackages.length === 0) return null;
-
-          return (
-            <div key={network.name} id={network.name} style={{ marginTop: 35 }}>
-              <h3 style={{
-                borderLeft: `5px solid ${network.color}`,
-                paddingLeft: 12
-              }}>
-                {network.name === "AT" ? "AirtelTigo" : network.name}
-              </h3>
-
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))",
-                gap: 14
-              }}>
-                {networkPackages.map(item => (
-                  <div key={item.id} style={{
-                    background: "white",
-                    border: "1px solid #eee",
-                    borderRadius: 16,
-                    padding: 20
-                  }}>
-                    <p style={{ color: "#777" }}>DATA BUNDLE</p>
-
-                    <h2 style={{ fontSize: 30, margin: "10px 0" }}>
-                      {item.bundle_gb}GB
-                    </h2>
-
-                    <h3 style={{ fontSize: 21 }}>
-                      GH₵ {Number(item.price).toFixed(2)}
-                    </h3>
-
-                    <a href="/login" style={{
-                      display: "block",
-                      background: "#171717",
-                      color: "white",
-                      padding: 12,
-                      textAlign: "center",
-                      borderRadius: 9,
-                      textDecoration: "none",
-                      marginTop: 15
-                    }}>
-                      Buy now
-                    </a>
-                  </div>
-                ))}
+        {loading ? (
+          <p style={{ textAlign: "center" }}>Loading available bundles...</p>
+        ) : packages.length === 0 ? (
+          <p style={{ textAlign: "center" }}>No active bundles available at the moment.</p>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16 }}>
+            {packages.map((item) => (
+              <div key={item.id} style={{ background: "white", borderRadius: 13, padding: 20, boxShadow: "0 3px 12px #0000000c", textAlign: "center" }}>
+                <p style={{ color: "#667085", margin: "0 0 8px" }}>{item.network === "AT" ? "AirtelTigo" : item.network}</p>
+                <h2 style={{ fontSize: 32, margin: "5px 0" }}>{item.bundle_gb}GB</h2>
+                <h3 style={{ fontSize: 23, margin: "8px 0 18px" }}>GH₵{Number(item.price).toFixed(2)}</h3>
+                <Link href="/checkout" style={{ display: "block", background: "#101827", color: "white", padding: 12, borderRadius: 8, textDecoration: "none", fontWeight: "bold" }}>Buy Now</Link>
               </div>
-            </div>
-          );
-        })}
+            ))}
+          </div>
+        )}
       </section>
 
-      <footer style={{
-        background: "#171717",
-        color: "white",
-        padding: "35px 6%"
-      }}>
-        <h2>DATAPAPA</h2>
-        <p>Data Made Affordable.</p>
-        <p>Need help? Contact our official support channel.</p>
-        <small>© {new Date().getFullYear()} DATAPAPA. All rights reserved.</small>
+      <footer style={{ background: "#101827", color: "white", textAlign: "center", padding: 25 }}>
+        <strong>DATAPAPA</strong>
+        <p style={{ color: "#cbd5e1" }}>Data Made Affordable.</p>
+        <p style={{ color: "#cbd5e1", fontSize: 13 }}>Affordable data. Convenient service.</p>
       </footer>
     </main>
   );
