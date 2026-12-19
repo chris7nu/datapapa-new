@@ -172,19 +172,37 @@ const [ordersLoading, setOrdersLoading] = useState(false);
   }
 
   async function togglePackage(item: Package) {
+  const { error } = await supabase
+    .from("packages")
+    .update({ is_active: !item.is_active })
+    .eq("id", item.id);
+
+  if (error) {
+    setPackageMessage("Error: " + error.message);
+    return;
+  }
+
+  await loadPackages();
+  }
+  async function updateOrder(
+    id: string,
+    changes: Partial<Pick<Order, "payment_status" | "delivery_status">>
+  ) {
+    setOrderMessage("Updating order...");
+
     const { error } = await supabase
-      .from("packages")
-      .update({ is_active: !item.is_active })
-      .eq("id", item.id);
+      .from("orders")
+      .update(changes)
+      .eq("id", id);
 
     if (error) {
-      setPackageMessage("Error: " + error.message);
+      setOrderMessage("Unable to update order: " + error.message);
       return;
     }
 
-    await loadPackages();
+    setOrderMessage("Order updated successfully.");
+    await loadOrders();
   }
-
   async function deletePackage(id: string) {
     if (!window.confirm("Are you sure you want to delete this package?")) return;
 
