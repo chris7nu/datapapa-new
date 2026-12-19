@@ -393,7 +393,58 @@ const [ordersLoading, setOrdersLoading] = useState(false);
             </div>
           )}
 
-          {active !== "overview" && active !== "packages" && active !== "orders" && (
+                   {active === "customers" && (
+            <div>
+              <h3>Registered Customers ({customers.length})</h3>
+
+              <button
+                onClick={loadCustomers}
+                style={{
+                  padding: "10px 16px",
+                  marginBottom: 18,
+                  border: 0,
+                  borderRadius: 8,
+                  background: "#111827",
+                  color: "white",
+                }}
+              >
+                Refresh Customers
+              </button>
+
+              {customerMessage && (
+                <p style={{ background: "white", padding: 12, borderRadius: 8 }}>
+                  {customerMessage}
+                </p>
+              )}
+
+              {customersLoading && <p>Loading customers...</p>}
+
+              {!customersLoading && customers.length === 0 && (
+                <p>No registered customers found.</p>
+              )}
+
+              {customers.map((customer) => (
+                <div
+                  key={customer.id}
+                  style={{
+                    background: "white",
+                    padding: 18,
+                    borderRadius: 12,
+                    border: "1px solid #e5e7eb",
+                    marginBottom: 14,
+                  }}
+                >
+                  <h3>{customer.full_name}</h3>
+                  <p>Email: {customer.email}</p>
+                  <p>Phone: {customer.phone}</p>
+                  <p style={{ color: "#64748b", fontSize: 12 }}>
+                    Registered: {new Date(customer.created_at).toLocaleString()}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+          {active !== "overview" && active !== "packages" && active !== "orders" && active !== "customers" && (
             <div style={{ background: "white", padding: 25, borderRadius: 12, border: "1px solid #e5e7eb" }}>
               <h3>{current?.label}</h3>
               <p style={{ color: "#64748b", marginTop: 12 }}>
