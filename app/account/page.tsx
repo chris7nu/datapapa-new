@@ -21,6 +21,13 @@ type Order = {
   delivery_status: string;
   created_at: string;
 };
+type Announcement = {
+  id: string;
+  title: string;
+  message: string;
+  banner_text: string | null;
+  announcement_type: string;
+};
 
 export default function AccountPage() {
   const router = useRouter();
@@ -29,6 +36,8 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+const [showAnnouncements, setShowAnnouncements] = useState(false);
 
   useEffect(() => {
     async function loadAccount() {
@@ -38,6 +47,18 @@ export default function AccountPage() {
       if (!user) {
         router.replace("/login");
         return;
+      }
+            const { data: announcementData, error: announcementError } = await supabase
+        .from("announcements")
+        .select("id, title, message, banner_text, announcement_type")
+        .eq("is_active", true)
+.or(`start_date.is.null,start_date.lte.${new Date().toISOString()}`)
+.or(`end_date.is.null,end_date.gte.${new Date().toISOString()}`)
+.order("created_at", { ascending: false });
+
+      if (!announcementError && announcementData && announcementData.length > 0) {
+        setAnnouncements(announcementData);
+        setShowAnnouncements(true);
       }
 
       const { data: profile, error: profileError } = await supabase
@@ -149,7 +170,72 @@ export default function AccountPage() {
         <p style={{ textAlign: "center", marginTop: 35 }}>
           <Link href="/" style={{ color: "#101827" }}>Back to DATAPAPA homepage</Link>
         </p>
-      </div>
+            </div>
+
+      {showAnnouncements && announcements.length > 0 && (
+        <div style={{
+          position: "fixed",
+          inset: 0,
+          background: "rgba(0,0,0,0.7)",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: 18,
+          zIndex: 9999,
+        }}>
+          <div style={{
+            background: "white",
+            width: "100%",
+            maxWidth: 480,
+            maxHeight: "85vh",
+            overflowY: "auto",
+            borderRadius: 16,
+            padding: 24,
+            boxSizing: "border-box",
+          }}>
+            <h2 style={{ marginTop: 0 }}>📢 DATAPAPA Announcements</h2>
+
+            {announcements.map((item) => (
+              <div key={item.id} style={{
+                borderBottom: "1px solid #e5e7eb",
+                padding: "12px 0",
+              }}>
+                <h3>{item.title}</h3>
+
+                {item.banner_text && (
+                  <p style={{
+                    background: "#fff3c4",
+                    padding: 10,
+                    borderRadius: 8,
+                    fontWeight: "bold",
+                  }}>
+                    {item.banner_text}
+                  </p>
+                )}
+
+                <p style={{ lineHeight: 1.6 }}>{item.message}</p>
+              </div>
+            ))}
+
+            <button
+              onClick={() => setShowAnnouncements(false)}
+              style={{
+                width: "100%",
+                marginTop: 20,
+                padding: 14,
+                background: "#111827",
+                color: "white",
+                border: 0,
+                borderRadius: 9,
+                fontWeight: "bold",
+                cursor: "pointer",
+              }}
+            >
+              Close Announcements
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
