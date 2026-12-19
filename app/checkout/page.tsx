@@ -61,46 +61,59 @@ export default function CheckoutPage() {
     setMessage("");
   }
 
-  async function proceedToPayment() {
-    setMessage("");
+ 
+async function proceedToPayment() {
+  setMessage("");
 
-    const cleanPhone = phone.replace(/[\s-]/g, "");
+  const cleanPhone = phone.replace(/[\s-]/g, "");
 
-    if (!selectedPackage) {
-      setMessage("Please select a data bundle.");
-      return;
-    }
-
-    if (!/^(\+233|0)\d{9}$/.test(cleanPhone)) {
-      setMessage("Enter a valid Ghanaian phone number.");
-      return;
-    }
-
-    setPaying(true);
-
-    const { error } = await supabase.from("orders").insert({
-      customer_name: null,
-      phone: cleanPhone,
-      network: selectedPackage.network,
-      bundle_gb: selectedPackage.bundle_gb,
-      amount: selectedPackage.price,
-      payment_status: "pending",
-      delivery_status: "pending",
-      payment_reference: null,
-    });
-
-    if (error) {
-      setMessage("We couldn't create your order: " + error.message);
-      setPaying(false);
-      return;
-    }
-
-    const paymentUrl =
-      `https://www.usexharp.io/pay/datapapa-${selectedPackage.bundle_gb}`;
-
-    window.location.assign(paymentUrl);
+  if (!selectedPackage) {
+    setMessage("Please select a data bundle.");
+    return;
   }
 
+  if (!/^(\+233|0)\d{9}$/.test(cleanPhone)) {
+    setMessage("Enter a valid Ghanaian phone number.");
+    return;
+  }
+
+  setPaying(true);
+
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError) {
+    setMessage("Unable to verify your account. Please try again.");
+    setPaying(false);
+    return;
+  }
+
+  const user = userData.user;
+
+  const { error } = await supabase.from("orders").insert({
+    user_id: user?.id || null,
+    customer_name: null,
+    phone: cleanPhone,
+    network: selectedPackage.network,
+    bundle_gb: selectedPackage.bundle_gb,
+    amount: selectedPackage.price,
+    payment_status: "pending",
+    delivery_status: "pending",
+    payment_reference: null,
+  });
+
+  if (error) {
+    setMessage("We couldn't create your order: " + error.message);
+    setPaying(false);
+    return;
+  }
+
+  const paymentUrl =
+    `https://www.usexharp.io/pay/datapapa-${selectedPackage.bundle_gb}`;
+
+  window.location.assign(paymentUrl);
+}
+ 
   return (
     <main style={{
       minHeight: "100vh",
