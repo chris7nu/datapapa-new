@@ -1,139 +1,176 @@
- "use client";
-
+ 
 import Link from "next/link";
 
-const networks = [
-  { name: "MTN", color: "#f4c400" },
-  { name: "Telecel", color: "#e53935" },
-  { name: "AirtelTigo", color: "#1976d2" },
-];
+const whatsappChannel =
+  "https://whatsapp.com/channel/0029Vb6PlWg42DcXKDBL1a0D";
 
 export default function Home() {
   return (
     <main style={{
       minHeight: "100vh",
-      background: "#f7f8fc",
-      color: "#172033",
+      background: "#f5f6f8",
+      color: "#17191f",
       fontFamily: "Arial, Helvetica, sans-serif"
     }}>
-      <header className="header">
+
+      {/* HEADER */}
+      <header style={{
+        background: "#ffffff",
+        padding: "15px 6%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: 15,
+        borderBottom: "1px solid #eeeeee"
+      }}>
         <Link href="/" style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
           textDecoration: "none",
-          color: "#ffffff",
-          fontSize: 29,
-          fontWeight: 900,
-          letterSpacing: 2
+          color: "#17191f"
         }}>
-          DATA<span style={{ color: "#f4c400" }}>PAPA</span>
+          <img
+            src="/datapapa-logo.jpg"
+            alt="DATAPAPA logo"
+            style={{
+              width: 65,
+              height: 55,
+              objectFit: "contain"
+            }}
+          />
+          <strong style={{
+            fontSize: 24,
+            fontWeight: 900,
+            letterSpacing: -1
+          }}>
+            DATA<span style={{ color: "#e5aa00" }}>PAPA</span>
+          </strong>
         </Link>
 
-        <span style={{
-          color: "#cbd5e1",
-          fontSize: 11,
-          letterSpacing: 2
-        }}>
-          DATA MADE AFFORDABLE
-        </span>
+        <a
+          href={whatsappChannel}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            background: "#f5c400",
+            color: "#17191f",
+            textDecoration: "none",
+            padding: "13px 19px",
+            borderRadius: 9,
+            fontWeight: "bold",
+            fontSize: 13
+          }}
+        >
+          Join our WhatsApp channel ↗
+        </a>
       </header>
 
-      <section className="hero">
-        <div style={{ maxWidth: 650, width: "100%" }}>
+      {/* HERO */}
+      <section style={{
+        padding: "65px 20px 55px",
+        display: "flex",
+        justifyContent: "center"
+      }}>
+        <div style={{
+          width: "100%",
+          maxWidth: 680,
+          background: "#ffffff",
+          borderRadius: 22,
+          padding: "48px 35px",
+          textAlign: "center",
+          boxShadow: "0 12px 40px rgba(16,24,39,0.06)"
+        }}>
+
           <p style={{
-            color: "#f4c400",
+            color: "#a47c00",
             fontWeight: "bold",
             fontSize: 12,
             letterSpacing: 3,
-            marginBottom: 22
+            marginBottom: 18
           }}>
-            WELCOME TO DATAPAPA
+            AFFORDABLE DATA. CONVENIENT SERVICE.
           </p>
 
           <h1 style={{
-            fontSize: "clamp(38px, 5vw, 54px)",
-            lineHeight: 1.18,
-            letterSpacing: "-1.5px",
-            margin: "0 0 20px",
-            color: "#ffffff",
-            fontWeight: 800
+            fontSize: "clamp(35px, 7vw, 49px)",
+            lineHeight: 1.15,
+            letterSpacing: -1.8,
+            margin: "0 0 18px",
+            fontWeight: 800,
+            color: "#17191f"
           }}>
             Data Made
             <br />
-            <span style={{
-              color: "#f4c400",
-              fontFamily: "Georgia, serif",
-              fontWeight: 400,
-              fontStyle: "italic"
-            }}>
+            <span style={{ color: "#d6a400" }}>
               Affordable.
             </span>
           </h1>
 
           <p style={{
-            color: "#cbd5e1",
+            maxWidth: 450,
+            margin: "0 auto 32px",
+            color: "#737987",
             fontSize: 15,
-            lineHeight: 1.8,
-            maxWidth: 490,
-            marginBottom: 30
+            lineHeight: 1.8
           }}>
-            Stay connected without spending too much.
-            Enjoy affordable data and a simple, convenient
-            purchasing experience with DATAPAPA.
+            Get affordable data bundles on MTN, Telecel
+            and AirtelTigo with a simple and convenient
+            ordering experience.
           </p>
 
+          {/* BUY DATA */}
           <Link href="/checkout" style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 15,
-            width: "100%",
-            maxWidth: 360,
-            boxSizing: "border-box",
-            padding: "18px 25px",
-            borderRadius: 9,
-            backgroundColor: "#f4c400",
-            color: "#101827",
-            textDecoration: "none",
+            display: "block",
+            background: "#f5c400",
+            color: "#17191f",
+            padding: "19px 20px",
+            borderRadius: 11,
             fontWeight: 900,
             fontSize: 18,
-            letterSpacing: 1.5,
-            boxShadow: "0 7px 22px #00000035"
+            letterSpacing: 1,
+            textDecoration: "none",
+            boxShadow: "0 5px 14px rgba(213,166,0,0.20)"
           }}>
-            BUY DATA <span style={{ fontSize: 23 }}>→</span>
+            BUY DATA　 →
           </Link>
 
           <p style={{
-            color: "#aab4c5",
+            color: "#9298a3",
             fontSize: 12,
-            marginTop: 10,
-            marginBottom: 25
+            margin: "12px 0 27px"
           }}>
             Buy as a guest. No account required.
           </p>
 
-          <div className="account-buttons">
+          {/* ACCOUNT BUTTONS */}
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 12
+          }}>
             <Link href="/signup" style={{
-              backgroundColor: "#ffffff",
-              color: "#101827",
-              padding: "13px 20px",
-              borderRadius: 8,
-              fontWeight: "bold",
-              fontSize: 14,
+              background: "#17191f",
+              color: "#ffffff",
+              padding: "16px 8px",
+              borderRadius: 9,
               textDecoration: "none",
-              textAlign: "center"
+              fontWeight: "bold",
+              fontSize: 13
             }}>
               CREATE ACCOUNT
             </Link>
 
             <Link href="/login" style={{
-              backgroundColor: "transparent",
-              color: "#ffffff",
-              padding: "12px 25px",
-              border: "1px solid #ffffff",
-              borderRadius: 8,
-              fontWeight: "bold",
-              fontSize: 14,
+              background: "#ffffff",
+              color: "#17191f",
+              padding: "15px 8px",
+              border: "1px solid #d9dce2",
+              borderRadius: 9,
               textDecoration: "none",
-              textAlign: "center"
+              fontWeight: "bold",
+              fontSize: 13
             }}>
               LOGIN
             </Link>
@@ -141,143 +178,51 @@ export default function Home() {
         </div>
       </section>
 
+      {/* NETWORKS */}
       <section style={{
         background: "#ffffff",
-        padding: "40px 20px",
+        padding: "30px 20px",
         textAlign: "center"
       }}>
         <p style={{
+          color: "#858b96",
           fontSize: 11,
-          letterSpacing: 2,
           fontWeight: "bold",
-          color: "#7b8494",
-          marginBottom: 25
+          letterSpacing: 2,
+          marginBottom: 22
         }}>
-          YOUR FAVOURITE NETWORKS
+          NETWORKS WE SUPPORT
         </p>
 
-        <div className="networks">
-          {networks.map((network) => (
-            <div key={network.name} style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 9,
-              fontWeight: "bold",
-              fontSize: 16,
-              color: "#172033"
-            }}>
-              <span style={{
-                width: 12,
-                height: 12,
-                borderRadius: "50%",
-                background: network.color
-              }} />
-              {network.name}
-            </div>
-          ))}
+        <div style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 35
+        }}>
+          <strong style={{ color: "#222222" }}>MTN</strong>
+          <strong style={{ color: "#e53935" }}>Telecel</strong>
+          <strong style={{ color: "#1976d2" }}>AirtelTigo</strong>
         </div>
       </section>
 
-      <section style={{
-        padding: "42px 20px",
-        textAlign: "center",
-        background: "#f7f8fc"
-      }}>
-        <h2 style={{
-          fontFamily: "Georgia, serif",
-          fontSize: 25,
-          color: "#101827",
-          marginBottom: 10
-        }}>
-          Stay Connected. Spend Less.
-        </h2>
-
-        <p style={{
-          color: "#667085",
-          fontSize: 14
-        }}>
-          DATAPAPA makes staying connected easier.
-        </p>
-      </section>
-
+      {/* FOOTER */}
       <footer style={{
-        background: "#101827",
+        background: "#17191f",
         color: "#ffffff",
         textAlign: "center",
-        padding: "28px 15px"
+        padding: "24px 15px",
+        fontSize: 12
       }}>
-        <strong style={{
-          fontSize: 21,
-          letterSpacing: 2
-        }}>
-          DATA<span style={{ color: "#f4c400" }}>PAPA</span>
-        </strong>
-
-        <p style={{ color: "#cbd5e1", fontSize: 13 }}>
-          Data Made Affordable.
-        </p>
-
-        <small style={{ color: "#8995a8", fontSize: 11 }}>
+        <span style={{ color: "#f5c400", fontWeight: "bold" }}>
+          DATAPAPA
+        </span>
+        <p style={{ color: "#aeb4bf", marginBottom: 0 }}>
           © {new Date().getFullYear()} DATAPAPA. All rights reserved.
-        </small>
+        </p>
       </footer>
 
-      <style jsx>{`
-        .header {
-          background: #101827;
-          min-height: 85px;
-          padding: 15px 7%;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 15px;
-          flex-wrap: wrap;
-        }
-
-        .hero {
-          background:
-            radial-gradient(circle at 85% 20%, #263750, transparent 40%),
-            #101827;
-          padding: 75px 9%;
-          display: flex;
-          justify-content: center;
-        }
-
-        .account-buttons {
-          display: flex;
-          gap: 13px;
-          flex-wrap: wrap;
-          align-items: center;
-        }
-
-        .networks {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 45px;
-        }
-
-        @media (max-width: 480px) {
-          .header {
-            padding: 17px 6%;
-            min-height: 75px;
-          }
-
-          .hero {
-            padding: 55px 7% 60px;
-          }
-
-          .account-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-          }
-
-          .networks {
-            gap: 23px;
-          }
-        }
-      `}</style>
     </main>
   );
 }
