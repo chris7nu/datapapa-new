@@ -1,4 +1,4 @@
-
+ 
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,11 +13,26 @@ const sections = [
   { id: "settings", label: "Website Settings", icon: "⚙" },
 ];
 
+type Package = {
+  id: string;
+  network: string;
+  bundle_gb: number;
+  price: number;
+  is_active: boolean;
+};
+
 export default function AdminPage() {
   const [active, setActive] = useState("overview");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [packages, setPackages] = useState<Package[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [network, setNetwork] = useState("MTN");
+  const [bundle, setBundle] = useState("");
+  const [price, setPrice] = useState("");
+  const [packageMessage, setPackageMessage] = useState("");
 
   useEffect(() => {
     async function checkAdmin() {
@@ -46,6 +61,109 @@ export default function AdminPage() {
 
     checkAdmin();
   }, []);
+
+  async function loadPackages() {
+    setPackageMessage("Loading packages...");
+
+    const { data, error } = await supabase
+      .from("packages")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setPackageMessage("Error: " + error.message);
+      return;
+    }
+
+    setPackages(data || []);
+    setPackageMessage("");
+  }
+
+  useEffect(() => {
+    if (active === "packages" && !loading) {
+      loadPackages();
+    }
+  }, [active, loading]);
+
+  function resetForm() {
+    setEditingId(null);
+    setNetwork("MTN");
+    setBundle("");
+    setPrice("");
+  }
+
+  function editPackage(item: Package) {
+    setEditingId(item.id);
+    setNetwork(item.network);
+    setBundle(String(item.bundle_gb));
+    setPrice(String(item.price));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function savePackage() {
+    const bundleNumber = Number(bundle);
+    const priceNumber = Number(price);
+
+    if (!bundle || !price || bundleNumber <= 0 || priceNumber <= 0) {
+      setPackageMessage("Enter a valid bundle size and price.");
+      return;
+    }
+
+    setSaving(true);
+    setPackageMessage("");
+
+    const values = {
+      network,
+      bundle_gb: bundleNumber,
+      price: priceNumber,
+    };
+
+    const result = editingId
+      ? await supabase.from("packages").update(values).eq("id", editingId)
+      : await supabase.from("packages").insert([values]);
+
+    setSaving(false);
+
+    if (result.error) {
+      setPackageMessage("Error: " + result.error.message);
+      return;
+    }
+
+    setPackageMessage(editingId ? "Package updated successfully." : "Package added successfully.");
+    resetForm();
+    await loadPackages();
+  }
+
+  async function togglePackage(item: Package) {
+    const { error } = await supabase
+      .from("packages")
+      .update({ is_active: !item.is_active })
+      .eq("id", item.id);
+
+    if (error) {
+      setPackageMessage("Error: " + error.message);
+      return;
+    }
+
+    await loadPackages();
+  }
+
+  async function deletePackage(id: string) {
+    if (!window.confirm("Are you sure you want to delete this package?")) return;
+
+    const { error } = await supabase
+      .from("packages")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      setPackageMessage("Error: " + error.message);
+      return;
+    }
+
+    setPackageMessage("Package deleted.");
+    await loadPackages();
+  }
 
   async function logout() {
     await supabase.auth.signOut();
@@ -103,9 +221,7 @@ export default function AdminPage() {
         <main style={{ flex: 1, minWidth: 280, padding: 26 }}>
           <p style={{ color: "#64748b", fontSize: 13 }}>DATAPAPA / {current?.label}</p>
           <h1 style={{ fontSize: 27, marginBottom: 8 }}>{current?.label}</h1>
-          <p style={{ color: "#64748b", marginBottom: 28 }}>
-            Welcome back, Administrator.
-          </p>
+          <p style={{ color: "#64748b", marginBottom: 28 }}>Welcome back, Administrator.</p>
 
           {active === "overview" && (
             <>
@@ -122,7 +238,6 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-
               <div style={{ background: "white", padding: 22, borderRadius: 12, marginTop: 24, border: "1px solid #e5e7eb" }}>
                 <h3>Administrator Account</h3>
                 <p style={{ color: "#64748b", marginTop: 10 }}>{email}</p>
@@ -131,11 +246,67 @@ export default function AdminPage() {
             </>
           )}
 
-          {active !== "overview" && (
+          {active === "packages" && (
+            <div>
+              <div style={{ background: "white", padding: 20, borderRadius: 12, border: "1px solid #e5e7eb", marginBottom: 22 }}>
+                <h3>{editingId ? "Edit Package" : "Add New Package"}</h3>
+
+                <label>Network</label>
+                <select value={network} onChange={(e) => setNetwork(e.target.value)} style={{ display: "block", width: "100%", padding: 12, margin: "8px 0 16px", border: "1px solid #cbd5e1", borderRadius: 8 }}>
+                  <option value="MTN">MTN</option>
+                  <option value="Telecel">Telecel</option>
+                  <option value="AT">AirtelTigo</option>
+                </select>
+
+                <label>Bundle size (GB)</label>
+                <input type="number" min="0.1" step="0.1" value={bundle} onChange={(e) => setBundle(e.target.value)} placeholder="e.g. 5" style={{ display: "block", width: "100%", padding: 12, margin: "8px 0 16px", border: "1px solid #cbd5e1", borderRadius: 8, boxSizing: "border-box" }} />
+
+                <label>Price (GH₵)</label>
+                <input type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 17" style={{ display: "block", width: "100%", padding: 12, margin: "8px 0 18px", border: "1px solid #cbd5e1", borderRadius: 8, boxSizing: "border-box" }} />
+
+                <button onClick={savePackage} disabled={saving} style={{ background: "#111827", color: "white", border: 0, padding: "13px 20px", borderRadius: 8, width: "100%", fontWeight: "bold" }}>
+                  {saving ? "Saving..." : editingId ? "Update Package" : "Add Package"}
+                </button>
+
+                {editingId && (
+                  <button onClick={resetForm} style={{ marginTop: 10, padding: 12, width: "100%", border: "1px solid #cbd5e1", borderRadius: 8, background: "white" }}>
+                    Cancel Editing
+                  </button>
+                )}
+              </div>
+
+              {packageMessage && <p style={{ padding: 12, background: "white", borderRadius: 8, overflowWrap: "anywhere" }}>{packageMessage}</p>}
+
+              <div style={{ background: "white", padding: 20, borderRadius: 12, border: "1px solid #e5e7eb" }}>
+                <h3>All Data Packages ({packages.length})</h3>
+
+                {packages.length === 0 && !packageMessage && <p>No packages added yet.</p>}
+
+                {packages.map((item) => (
+                  <div key={item.id} style={{ borderTop: "1px solid #e5e7eb", padding: "17px 0" }}>
+                    <strong>{item.network}</strong>
+                    <h3 style={{ margin: "7px 0" }}>{item.bundle_gb} GB — GH₵ {Number(item.price).toFixed(2)}</h3>
+                    <p style={{ color: item.is_active ? "#15803d" : "#b91c1c", fontSize: 13 }}>
+                      {item.is_active ? "Active" : "Inactive"}
+                    </p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      <button onClick={() => editPackage(item)} style={{ padding: "9px 13px", border: 0, borderRadius: 7, background: "#e5e7eb" }}>Edit</button>
+                      <button onClick={() => togglePackage(item)} style={{ padding: "9px 13px", border: 0, borderRadius: 7, background: "#fef3c7" }}>
+                        {item.is_active ? "Deactivate" : "Activate"}
+                      </button>
+                      <button onClick={() => deletePackage(item.id)} style={{ padding: "9px 13px", border: 0, borderRadius: 7, background: "#fee2e2", color: "#991b1b" }}>Delete</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {active !== "overview" && active !== "packages" && (
             <div style={{ background: "white", padding: 25, borderRadius: 12, border: "1px solid #e5e7eb" }}>
               <h3>{current?.label}</h3>
               <p style={{ color: "#64748b", marginTop: 12 }}>
-                This management module is being prepared. Its database functions will be connected next.
+                This management module will be connected next.
               </p>
             </div>
           )}
