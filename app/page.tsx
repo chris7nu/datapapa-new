@@ -66,23 +66,37 @@ export default function Home() {
         </a>
       </header>
 
-      {/* BRANDING */}
+      {/* DATAPAPA BRANDING */}
       <div
         style={{
           textAlign: "center",
-          padding: "28px 0 12px",
+          padding: "30px 0 20px",
         }}
       >
         <img
           src="/datapapa-logo.jpg"
-          alt="DATAPAPA"
+          alt="DATAPAPA Logo"
           style={{
-            width: "clamp(145px, 25vw, 210px)",
-            height: "auto",
-            maxHeight: "100px",
+            width: "clamp(100px, 22vw, 150px)",
+            height: "100px",
             objectFit: "contain",
+            display: "block",
+            margin: "0 auto 8px",
           }}
         />
+
+        <h2
+          style={{
+            margin: 0,
+            fontFamily: "Georgia, 'Times New Roman', serif",
+            fontSize: "27px",
+            fontWeight: 700,
+            letterSpacing: "4px",
+            color: "#292820",
+          }}
+        >
+          DATAPAPA
+        </h2>
       </div>
 
       {/* MAIN CONTENT */}
@@ -92,7 +106,7 @@ export default function Home() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          padding: "25px 0 45px",
+          padding: "20px 0 45px",
         }}
       >
         <div
@@ -107,25 +121,15 @@ export default function Home() {
             boxShadow: "0 18px 55px rgba(77, 57, 24, 0.13)",
           }}
         >
-          <p
-            style={{
-              color: "#A17A36",
-              fontSize: "11px",
-              fontWeight: 700,
-              letterSpacing: "2px",
-              margin: "0 0 18px",
-            }}
-          >
-            AFFORDABLE DATA. CONVENIENT SERVICE.
-          </p>
-
           <h1
             style={{
-              fontSize: "clamp(32px, 6vw, 46px)",
-              lineHeight: 1.15,
-              letterSpacing: "-1.5px",
-              margin: "0 0 16px",
-              color: "#24211c",
+              fontFamily: "Georgia, 'Times New Roman', serif",
+              fontSize: "clamp(25px, 5vw, 34px)",
+              lineHeight: 1.35,
+              fontWeight: 500,
+              fontStyle: "italic",
+              margin: "0 0 18px",
+              color: "#292820",
             }}
           >
             Data Made{" "}
@@ -136,7 +140,7 @@ export default function Home() {
             style={{
               color: "#77716a",
               fontSize: "15px",
-              lineHeight: 1.7,
+              lineHeight: 1.8,
               maxWidth: "440px",
               margin: "0 auto 30px",
             }}
@@ -214,7 +218,7 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* NETWORKS */}
+          {/* AVAILABLE NETWORKS */}
           <div
             style={{
               marginTop: "30px",
