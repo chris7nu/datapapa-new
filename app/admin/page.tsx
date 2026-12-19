@@ -552,7 +552,75 @@ async function deleteAnnouncement(id: string) {
               ))}
             </div>
           )}
-          {active !== "overview" && active !== "packages" && active !== "orders" && active !== "customers" && (
+            {active === "announcements" && (
+            <div>
+              <div style={{ background: "white", padding: 20, borderRadius: 12, border: "1px solid #e5e7eb", marginBottom: 22 }}>
+                <h3>Create Announcement</h3>
+                <p style={{ color: "#64748b" }}>
+                  New announcements are saved as inactive. Activate them after reviewing.
+                </p>
+                <button
+                  onClick={() => saveAnnouncement()}
+                  style={{ background: "#111827", color: "white", border: 0, padding: "12px 18px", borderRadius: 8 }}
+                >
+                  Create Announcement
+                </button>
+              </div>
+
+              {announcementMessage && (
+                <p style={{ background: "white", padding: 12, borderRadius: 8 }}>
+                  {announcementMessage}
+                </p>
+              )}
+
+              {announcementsLoading && <p>Loading announcements...</p>}
+
+              {!announcementsLoading && announcements.length === 0 && (
+                <p>No announcements yet.</p>
+              )}
+
+              {announcements.map((item) => (
+                <div key={item.id} style={{ background: "white", padding: 18, borderRadius: 12, border: "1px solid #e5e7eb", marginBottom: 14 }}>
+                  <h3>{item.title}</h3>
+                  <p>{item.message}</p>
+
+                  {item.banner_text && (
+                    <p><strong>Banner:</strong> {item.banner_text}</p>
+                  )}
+
+                  <p>Type: {item.announcement_type}</p>
+
+                  <p style={{ color: item.is_active ? "#15803d" : "#b91c1c" }}>
+                    {item.is_active ? "Active" : "Inactive"}
+                  </p>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    <button
+                      onClick={() => saveAnnouncement(item)}
+                      style={{ padding: "9px 13px", border: 0, borderRadius: 7, background: "#e5e7eb" }}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onClick={() => toggleAnnouncement(item)}
+                      style={{ padding: "9px 13px", border: 0, borderRadius: 7, background: "#fef3c7" }}
+                    >
+                      {item.is_active ? "Deactivate" : "Activate"}
+                    </button>
+
+                    <button
+                      onClick={() => deleteAnnouncement(item.id)}
+                      style={{ padding: "9px 13px", border: 0, borderRadius: 7, background: "#fee2e2", color: "#991b1b" }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {active !== "overview" && active !== "packages" && active !== "orders" && active !== "customers" && active !== "announcements" && active !== "settings" && (
             <div style={{ background: "white", padding: 25, borderRadius: 12, border: "1px solid #e5e7eb" }}>
               <h3>{current?.label}</h3>
               <p style={{ color: "#64748b", marginTop: 12 }}>
