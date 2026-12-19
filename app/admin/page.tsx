@@ -357,12 +357,70 @@ const [ordersLoading, setOrdersLoading] = useState(false);
             </div>
           )}
 
-          {active !== "overview" && active !== "packages" && (
+          {active !== "overview" && active !== "packages" && active !== "orders" && (
             <div style={{ background: "white", padding: 25, borderRadius: 12, border: "1px solid #e5e7eb" }}>
               <h3>{current?.label}</h3>
               <p style={{ color: "#64748b", marginTop: 12 }}>
                 This management module will be connected next.
               </p>
+            </div>
+          )}
+          {active === "orders" && (
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
+                <h3>Customer Orders ({orders.length})</h3>
+                <button
+                  onClick={loadOrders}
+                  style={{ padding: "10px 16px", border: 0, borderRadius: 8, background: "#111827", color: "white" }}
+                >
+                  Refresh Orders
+                </button>
+              </div>
+
+              {orderMessage && (
+                <p style={{ background: "white", padding: 12, borderRadius: 8 }}>
+                  {orderMessage}
+                </p>
+              )}
+
+              {ordersLoading && <p>Loading orders...</p>}
+
+              {!ordersLoading && orders.length === 0 && (
+                <p>No orders found.</p>
+              )}
+
+              {orders.map((order) => (
+                <div key={order.id} style={{ background: "white", padding: 18, borderRadius: 12, border: "1px solid #e5e7eb", marginBottom: 14 }}>
+                  <h3>{order.network} — {order.bundle_gb} GB</h3>
+                  <p>Phone: {order.phone}</p>
+                  <p>Amount: GH₵ {Number(order.amount).toFixed(2)}</p>
+                  <p>Payment: {order.payment_status}</p>
+                  <p>Delivery: {order.delivery_status}</p>
+                  <p style={{ color: "#64748b", fontSize: 12 }}>
+                    Order date: {new Date(order.created_at).toLocaleString()}
+                  </p>
+
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+                    {order.payment_status !== "paid" && (
+                      <button
+                        onClick={() => updateOrder(order.id, { payment_status: "paid" })}
+                        style={{ padding: "10px 14px", border: 0, borderRadius: 8, background: "#dcfce7", color: "#166534" }}
+                      >
+                        Mark Paid
+                      </button>
+                    )}
+
+                    {order.payment_status === "paid" && order.delivery_status !== "delivered" && (
+                      <button
+                        onClick={() => updateOrder(order.id, { delivery_status: "delivered" })}
+                        style={{ padding: "10px 14px", border: 0, borderRadius: 8, background: "#dbeafe", color: "#1e40af" }}
+                      >
+                        Mark Delivered
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
