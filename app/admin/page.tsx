@@ -32,6 +32,17 @@ type Order = {
   delivery_status: string;
   created_at: string;
 };
+type Announcement = {
+  id: string;
+  title: string;
+  message: string;
+  banner_text: string | null;
+  announcement_type: string;
+  is_active: boolean;
+  start_date: string | null;
+  end_date: string | null;
+  created_at: string;
+};
 
 type Customer = {
   id: string;
@@ -52,6 +63,9 @@ export default function AdminPage() {
  const [customers, setCustomers] = useState<Customer[]>([]);
 const [customerMessage, setCustomerMessage] = useState("");
 const [customersLoading, setCustomersLoading] = useState(false);
+ const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+const [announcementMessage, setAnnouncementMessage] = useState("");
+const [announcementsLoading, setAnnouncementsLoading] = useState(false);
 const [orderMessage, setOrderMessage] = useState("");
 const [ordersLoading, setOrdersLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -144,6 +158,25 @@ const [ordersLoading, setOrdersLoading] = useState(false);
     setCustomerMessage("");
     setCustomersLoading(false);
    }
+ async function loadAnnouncements() {
+  setAnnouncementsLoading(true);
+  setAnnouncementMessage("Loading announcements...");
+
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("id, title, message, banner_text, announcement_type, is_active, start_date, end_date, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    setAnnouncementMessage("Unable to load announcements: " + error.message);
+    setAnnouncementsLoading(false);
+    return;
+  }
+
+  setAnnouncements(data || []);
+  setAnnouncementMessage("");
+  setAnnouncementsLoading(false);
+ }
 
   useEffect(() => {
   if (!loading && active === "packages") {
@@ -157,6 +190,9 @@ const [ordersLoading, setOrdersLoading] = useState(false);
   if (!loading && active === "customers") {
     loadCustomers();
   }
+   if (!loading && active === "announcements") {
+  loadAnnouncements();
+   }
 }, [active, loading]);
   function resetForm() {
     setEditingId(null);
@@ -164,7 +200,79 @@ const [ordersLoading, setOrdersLoading] = useState(false);
     setBundle("");
     setPrice("");
   }
+ async function saveAnnouncement(item?: Announcement) {
+  setAnnouncementMessage("Saving announcement...");
 
+  const title = window.prompt("Enter announcement title:", item?.title || "");
+  if (title === null) return;
+
+  const message = window.prompt("Enter announcement message:", item?.message || "");
+  if (message === null) return;
+
+  const bannerText = window.prompt("Enter banner text (optional):", item?.banner_text || "");
+  if (bannerText === null) return;
+
+  const announcementType = window.prompt(
+    "Enter type (promotion, notice, or update):",
+    item?.announcement_type || "notice"
+  );
+  if (announcementType === null) return;
+
+  const { error } = item
+    ? await supabase.from("announcements").update({
+        title,
+        message,
+        banner_text: bannerText || null,
+        announcement_type: announcementType,
+      }).eq("id", item.id)
+    : await supabase.from("announcements").insert({
+        title,
+        message,
+        banner_text: bannerText || null,
+        announcement_type: announcementType,
+        is_active: false,
+      });
+
+  if (error) {
+    setAnnouncementMessage("Unable to save: " + error.message);
+    return;
+  }
+
+  setAnnouncementMessage("Announcement saved successfully.");
+  await loadAnnouncements();
+}
+
+async function toggleAnnouncement(item: Announcement) {
+  const { error } = await supabase
+    .from("announcements")
+    .update({ is_active: !item.is_active })
+    .eq("id", item.id);
+
+  if (error) {
+    setAnnouncementMessage("Unable to update: " + error.message);
+    return;
+  }
+
+  await loadAnnouncements();
+}
+
+async function deleteAnnouncement(id: string) {
+  if (!window.confirm("Are you sure you want to delete this announcement?")) return;
+
+  const { error } = await supabase
+    .from("announcements")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    setAnnouncementMessage("Unable to delete: " + error.message);
+    return;
+  }
+
+  setAnnouncementMessage("Announcement deleted.");
+  await loadAnnouncements();
+}
+ 
   function editPackage(item: Package) {
     setEditingId(item.id);
     setNetwork(item.network);
