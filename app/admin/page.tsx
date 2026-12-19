@@ -21,6 +21,18 @@ type Package = {
   is_active: boolean;
 };
 
+type Order = {
+  id: string;
+  user_id: string | null;
+  phone: string;
+  network: string;
+  bundle_gb: number;
+  amount: number;
+  payment_status: string;
+  delivery_status: string;
+  created_at: string;
+};
+
 export default function AdminPage() {
   const [active, setActive] = useState("overview");
   const [email, setEmail] = useState("");
