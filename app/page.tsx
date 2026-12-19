@@ -19,6 +19,7 @@ export default function Home() {
         fontFamily: "Arial, Helvetica, sans-serif",
       }}
     >
+      {/* TOP NAVIGATION */}
       <header
         style={{
           width: "100%",
@@ -27,21 +28,23 @@ export default function Home() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "14px",
-          flexWrap: "wrap",
+          gap: "12px",
         }}
       >
-        <Link href="/" style={{ display: "inline-flex", alignItems: "center" }}>
-          <img
-            src="/datapapa-logo.jpg"
-            alt="DATAPAPA"
-            style={{
-              width: "clamp(125px, 20vw, 175px)",
-              height: "auto",
-              maxHeight: "75px",
-              objectFit: "contain",
-            }}
-          />
+        <Link
+          href="/track-order"
+          style={{
+            textDecoration: "none",
+            color: "#ffffff",
+            background: "#292820",
+            borderRadius: "30px",
+            padding: "11px 16px",
+            fontSize: "12px",
+            fontWeight: 800,
+            whiteSpace: "nowrap",
+          }}
+        >
+          TRACK ORDER ↗
         </Link>
 
         <a
@@ -53,22 +56,43 @@ export default function Home() {
             color: "#29251e",
             border: "1px solid rgba(41,37,30,0.25)",
             borderRadius: "30px",
-            padding: "10px 15px",
-            fontSize: "13px",
+            padding: "11px 15px",
+            fontSize: "12px",
             fontWeight: 600,
+            whiteSpace: "nowrap",
           }}
         >
           WhatsApp Channel ↗
         </a>
       </header>
 
+      {/* BRANDING */}
+      <div
+        style={{
+          textAlign: "center",
+          padding: "28px 0 12px",
+        }}
+      >
+        <img
+          src="/datapapa-logo.jpg"
+          alt="DATAPAPA"
+          style={{
+            width: "clamp(145px, 25vw, 210px)",
+            height: "auto",
+            maxHeight: "100px",
+            objectFit: "contain",
+          }}
+        />
+      </div>
+
+      {/* MAIN CONTENT */}
       <section
         style={{
           flex: 1,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          padding: "55px 0",
+          padding: "25px 0 45px",
         }}
       >
         <div
@@ -190,6 +214,7 @@ export default function Home() {
             </Link>
           </div>
 
+          {/* NETWORKS */}
           <div
             style={{
               marginTop: "30px",
