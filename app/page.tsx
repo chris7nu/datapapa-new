@@ -1,105 +1,475 @@
  
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
-
-type Package = {
-  id: string;
-  network: string;
-  bundle_gb: number;
-  price: number;
-  is_active: boolean;
-};
 
 const networks = [
   { name: "MTN", color: "#f4c400" },
   { name: "Telecel", color: "#e53935" },
-  { name: "AT", color: "#1976d2" },
+  { name: "AirtelTigo", color: "#1976d2" },
 ];
 
 export default function Home() {
-  const [packages, setPackages] = useState<Package[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadPackages() {
-      const { data } = await supabase
-        .from("packages")
-        .select("id, network, bundle_gb, price, is_active")
-        .eq("is_active", true)
-        .order("bundle_gb", { ascending: true });
-
-      setPackages(data || []);
-      setLoading(false);
-    }
-
-    loadPackages();
-  }, []);
-
   return (
-    <main style={{ fontFamily: "Arial, sans-serif", color: "#172033", background: "#f7f8fc", minHeight: "100vh" }}>
-      <header style={{ background: "#101827", color: "white", padding: "20px 6%", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 15 }}>
-        <h2 style={{ margin: 0, fontSize: 25 }}>DATAPAPA</h2>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/login" style={{ color: "white", textDecoration: "none", padding: "10px 15px" }}>Login</Link>
-          <Link href="/signup" style={{ background: "#f4c400", color: "#111827", textDecoration: "none", padding: "11px 16px", borderRadius: 8, fontWeight: "bold" }}>Create Account</Link>
-        </div>
+    <main className="site">
+      <header className="header">
+        <Link href="/" className="logo">
+          DATA<span>PAPA</span>
+          <small>YOUR DATA. YOUR WAY.</small>
+        </Link>
+
+        <Link href="/login" className="header-login">
+          Login
+        </Link>
       </header>
 
-      <section style={{ textAlign: "center", padding: "65px 20px 45px" }}>
-        <p style={{ color: "#b58a00", fontWeight: "bold", letterSpacing: 2 }}>WELCOME TO DATAPAPA</p>
-        <h1 style={{ fontSize: "clamp(36px, 7vw, 58px)", margin: "12px 0", color: "#101827" }}>Data Made Affordable</h1>
-        <p style={{ color: "#667085", fontSize: 17, maxWidth: 550, margin: "0 auto 25px" }}>
-          Get affordable data bundles with a simple and convenient ordering experience.
-        </p>
-        <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
-          <Link href="/signup" style={{ background: "#f4c400", color: "#111827", padding: "14px 23px", borderRadius: 9, textDecoration: "none", fontWeight: "bold" }}>Create Account</Link>
-          <Link href="/checkout" style={{ background: "#101827", color: "white", padding: "14px 23px", borderRadius: 9, textDecoration: "none", fontWeight: "bold" }}>Buy as Guest</Link>
+      <section className="hero">
+        <div className="hero-content">
+          <div className="eyebrow">
+            <span></span> WELCOME TO DATAPAPA
+          </div>
+
+          <h1>
+            Data Made
+            <br />
+            <em>Affordable.</em>
+          </h1>
+
+          <p className="description">
+            Stay connected without spending too much.
+            Enjoy a simple, convenient and reliable way
+            to purchase your data bundles.
+          </p>
+
+          <Link href="/checkout" className="buy-button">
+            BUY DATA
+            <span>→</span>
+          </Link>
+
+          <p className="guest-note">
+            No account needed. Buy as a guest.
+          </p>
+
+          <div className="account-options">
+            <span>New to DATAPAPA?</span>
+            <Link href="/signup">Create Account</Link>
+            <span className="separator">|</span>
+            <Link href="/login">Login</Link>
+          </div>
         </div>
-        <p style={{ marginTop: 17, color: "#667085" }}>
-          Already have an account? <Link href="/login" style={{ color: "#111827", fontWeight: "bold" }}>Login here</Link>
-        </p>
+
+        <div className="hero-decoration">
+          <div className="circle circle-one"></div>
+          <div className="circle circle-two"></div>
+
+          <div className="floating-card">
+            <div className="signal-icon">⌁</div>
+            <p>STAY CONNECTED</p>
+            <h3>More Data.<br />More Possibilities.</h3>
+            <div className="card-line"></div>
+            <small>DATAPAPA • DATA MADE AFFORDABLE</small>
+          </div>
+        </div>
       </section>
 
-      <section style={{ padding: "25px 6% 60px", maxWidth: 1100, margin: "auto" }}>
-        <h2 style={{ textAlign: "center", marginBottom: 25 }}>Choose Your Network</h2>
+      <section className="networks-section">
+        <p className="network-heading">
+          YOUR FAVOURITE NETWORKS, ALL IN ONE PLACE
+        </p>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 15 }}>
+        <div className="network-list">
           {networks.map((network) => (
-            <div key={network.name} style={{ background: "white", padding: 22, borderRadius: 13, textAlign: "center", boxShadow: "0 3px 12px #0000000c" }}>
-              <span style={{ display: "inline-block", width: 13, height: 13, borderRadius: "50%", background: network.color, marginRight: 8 }} />
-              <strong>{network.name === "AT" ? "AirtelTigo" : network.name}</strong>
+            <div className="network-item" key={network.name}>
+              <span
+                className="network-dot"
+                style={{ background: network.color }}
+              ></span>
+              {network.name}
             </div>
           ))}
         </div>
-
-        <h2 style={{ textAlign: "center", margin: "45px 0 25px" }}>Available Data Bundles</h2>
-
-        {loading ? (
-          <p style={{ textAlign: "center" }}>Loading available bundles...</p>
-        ) : packages.length === 0 ? (
-          <p style={{ textAlign: "center" }}>No active bundles available at the moment.</p>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16 }}>
-            {packages.map((item) => (
-              <div key={item.id} style={{ background: "white", borderRadius: 13, padding: 20, boxShadow: "0 3px 12px #0000000c", textAlign: "center" }}>
-                <p style={{ color: "#667085", margin: "0 0 8px" }}>{item.network === "AT" ? "AirtelTigo" : item.network}</p>
-                <h2 style={{ fontSize: 32, margin: "5px 0" }}>{item.bundle_gb}GB</h2>
-                <h3 style={{ fontSize: 23, margin: "8px 0 18px" }}>GH₵{Number(item.price).toFixed(2)}</h3>
-                <Link href="/checkout" style={{ display: "block", background: "#101827", color: "white", padding: 12, borderRadius: 8, textDecoration: "none", fontWeight: "bold" }}>Buy Now</Link>
-              </div>
-            ))}
-          </div>
-        )}
       </section>
 
-      <footer style={{ background: "#101827", color: "white", textAlign: "center", padding: 25 }}>
-        <strong>DATAPAPA</strong>
-        <p style={{ color: "#cbd5e1" }}>Data Made Affordable.</p>
-        <p style={{ color: "#cbd5e1", fontSize: 13 }}>Affordable data. Convenient service.</p>
+      <section className="bottom-message">
+        <h2>Simple. Convenient. Affordable.</h2>
+        <p>
+          Your connection matters. Let DATAPAPA keep you connected.
+        </p>
+      </section>
+
+      <footer className="footer">
+        <div className="footer-brand">DATAPAPA</div>
+        <p>Data Made Affordable.</p>
+        <small>© {new Date().getFullYear()} DATAPAPA. All rights reserved.</small>
       </footer>
+
+      <style jsx>{`
+        .site {
+          min-height: 100vh;
+          background: #ffffff;
+          color: #172033;
+          font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .header {
+          height: 82px;
+          padding: 0 7%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: #101827;
+        }
+
+        .logo {
+          color: #ffffff;
+          font-size: 25px;
+          font-weight: 900;
+          letter-spacing: 2px;
+          text-decoration: none;
+        }
+
+        .logo span {
+          color: #f4c400;
+        }
+
+        .logo small {
+          display: block;
+          font-size: 8px;
+          letter-spacing: 3px;
+          color: #aab4c5;
+          margin-top: 4px;
+        }
+
+        .header-login {
+          color: white;
+          text-decoration: none;
+          border: 1px solid #526071;
+          padding: 10px 22px;
+          border-radius: 7px;
+          font-size: 14px;
+        }
+
+        .hero {
+          min-height: 550px;
+          padding: 65px 9%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 40px;
+          background:
+            radial-gradient(circle at 85% 30%, #26354b 0%, transparent 35%),
+            linear-gradient(120deg, #101827, #18263b);
+          color: white;
+          overflow: hidden;
+        }
+
+        .hero-content {
+          max-width: 570px;
+          position: relative;
+          z-index: 2;
+        }
+
+        .eyebrow {
+          color: #f4c400;
+          font-size: 12px;
+          letter-spacing: 3px;
+          font-weight: bold;
+          margin-bottom: 25px;
+        }
+
+        .eyebrow span {
+          display: inline-block;
+          width: 22px;
+          height: 2px;
+          background: #f4c400;
+          vertical-align: middle;
+          margin-right: 8px;
+        }
+
+        h1 {
+          font-size: clamp(48px, 7vw, 76px);
+          line-height: 1.08;
+          letter-spacing: -3px;
+          margin: 0;
+          font-weight: 800;
+        }
+
+        h1 em {
+          font-family: Georgia, serif;
+          font-weight: 400;
+          font-style: italic;
+          color: #f4c400;
+          letter-spacing: -2px;
+        }
+
+        .description {
+          max-width: 460px;
+          color: #c4ccda;
+          font-size: 16px;
+          line-height: 1.8;
+          margin: 25px 0 30px;
+        }
+
+        .buy-button {
+          display: flex;
+          width: 100%;
+          max-width: 330px;
+          box-sizing: border-box;
+          justify-content: space-between;
+          align-items: center;
+          background: #f4c400;
+          color: #101827;
+          text-decoration: none;
+          font-weight: 900;
+          font-size: 17px;
+          letter-spacing: 1.5px;
+          padding: 19px 24px;
+          border-radius: 9px;
+          box-shadow: 0 10px 30px #00000035;
+          transition: 0.2s;
+        }
+
+        .buy-button:hover {
+          background: #ffda35;
+          transform: translateY(-2px);
+        }
+
+        .buy-button span {
+          font-size: 25px;
+        }
+
+        .guest-note {
+          color: #aab4c5;
+          font-size: 12px;
+          margin: 12px 0 28px;
+        }
+
+        .account-options {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 10px;
+          font-size: 13px;
+          color: #aab4c5;
+        }
+
+        .account-options a {
+          color: white;
+          font-weight: bold;
+          text-decoration: none;
+        }
+
+        .account-options a:hover {
+          color: #f4c400;
+        }
+
+        .separator {
+          color: #657187;
+        }
+
+        .hero-decoration {
+          position: relative;
+          width: 390px;
+          height: 350px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .circle {
+          position: absolute;
+          border: 1px solid #ffffff17;
+          border-radius: 50%;
+        }
+
+        .circle-one {
+          width: 340px;
+          height: 340px;
+        }
+
+        .circle-two {
+          width: 260px;
+          height: 260px;
+          border-color: #f4c40035;
+        }
+
+        .floating-card {
+          position: relative;
+          width: 265px;
+          padding: 28px;
+          background: linear-gradient(145deg, #ffffff, #e9edf4);
+          border-radius: 17px;
+          color: #101827;
+          box-shadow: 0 25px 65px #00000055;
+          transform: rotate(-5deg);
+        }
+
+        .signal-icon {
+          width: 43px;
+          height: 43px;
+          display: grid;
+          place-items: center;
+          background: #f4c400;
+          border-radius: 10px;
+          font-size: 30px;
+          font-weight: bold;
+        }
+
+        .floating-card p {
+          font-size: 9px;
+          font-weight: bold;
+          letter-spacing: 2px;
+          color: #7a8495;
+          margin-top: 25px;
+        }
+
+        .floating-card h3 {
+          font-size: 25px;
+          line-height: 1.3;
+          margin: 12px 0 22px;
+        }
+
+        .card-line {
+          height: 3px;
+          width: 55px;
+          background: #f4c400;
+          margin-bottom: 15px;
+        }
+
+        .floating-card small {
+          font-size: 8px;
+          color: #7a8495;
+          letter-spacing: 1px;
+        }
+
+        .networks-section {
+          padding: 45px 20px;
+          text-align: center;
+          background: #ffffff;
+        }
+
+        .network-heading {
+          color: #8992a2;
+          font-size: 11px;
+          font-weight: bold;
+          letter-spacing: 2px;
+          margin-bottom: 25px;
+        }
+
+        .network-list {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 45px;
+        }
+
+        .network-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-weight: bold;
+          font-size: 17px;
+          color: #253047;
+        }
+
+        .network-dot {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+        }
+
+        .bottom-message {
+          background: #f5f7fa;
+          padding: 45px 20px;
+          text-align: center;
+        }
+
+        .bottom-message h2 {
+          font-family: Georgia, serif;
+          font-size: 27px;
+          margin: 0 0 12px;
+          color: #101827;
+        }
+
+        .bottom-message p {
+          color: #737e90;
+          font-size: 14px;
+        }
+
+        .footer {
+          background: #101827;
+          color: white;
+          text-align: center;
+          padding: 30px 15px;
+        }
+
+        .footer-brand {
+          font-weight: 900;
+          letter-spacing: 3px;
+          font-size: 20px;
+        }
+
+        .footer p {
+          color: #c4ccda;
+          font-size: 13px;
+        }
+
+        .footer small {
+          color: #8490a3;
+          font-size: 11px;
+        }
+
+        @media (max-width: 800px) {
+          .hero {
+            padding: 65px 7%;
+            min-height: auto;
+          }
+
+          .hero-decoration {
+            display: none;
+          }
+
+          .hero-content {
+            width: 100%;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .header {
+            height: 72px;
+            padding: 0 5%;
+          }
+
+          .logo {
+            font-size: 21px;
+          }
+
+          .hero {
+            padding: 65px 7% 55px;
+          }
+
+          h1 {
+            font-size: 51px;
+            letter-spacing: -2px;
+          }
+
+          .description {
+            font-size: 14px;
+          }
+
+          .buy-button {
+            max-width: none;
+          }
+
+          .network-list {
+            gap: 22px;
+          }
+
+          .network-item {
+            font-size: 14px;
+          }
+        }
+      `}</style>
     </main>
   );
 }
