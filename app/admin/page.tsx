@@ -33,6 +33,15 @@ type Order = {
   created_at: string;
 };
 
+type Customer = {
+  id: string;
+  user_id: string;
+  full_name: string;
+  phone: string;
+  email: string;
+  created_at: string;
+};
+
 export default function AdminPage() {
   const [active, setActive] = useState("overview");
   const [email, setEmail] = useState("");
@@ -40,6 +49,9 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [packages, setPackages] = useState<Package[]>([]);
  const [orders, setOrders] = useState<Order[]>([]);
+ const [customers, setCustomers] = useState<Customer[]>([]);
+const [customerMessage, setCustomerMessage] = useState("");
+const [customersLoading, setCustomersLoading] = useState(false);
 const [orderMessage, setOrderMessage] = useState("");
 const [ordersLoading, setOrdersLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -112,16 +124,40 @@ const [ordersLoading, setOrdersLoading] = useState(false);
     setOrderMessage("");
     setOrdersLoading(false);
    }
+ 
+   async function loadCustomers() {
+    setCustomersLoading(true);
+    setCustomerMessage("Loading customers...");
+
+    const { data, error } = await supabase
+      .from("customers")
+      .select("id, user_id, full_name, phone, email, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setCustomerMessage("Unable to load customers: " + error.message);
+      setCustomersLoading(false);
+      return;
+    }
+
+    setCustomers(data || []);
+    setCustomerMessage("");
+    setCustomersLoading(false);
+   }
 
   useEffect(() => {
-    if (!loading && active === "packages") {
-      loadPackages();
-    }
+  if (!loading && active === "packages") {
+    loadPackages();
+  }
 
-    if (!loading && active === "orders") {
-      loadOrders();
-    }
-  }, [active, loading]);
+  if (!loading && active === "orders") {
+    loadOrders();
+  }
+
+  if (!loading && active === "customers") {
+    loadCustomers();
+  }
+}, [active, loading]);
   function resetForm() {
     setEditingId(null);
     setNetwork("MTN");
