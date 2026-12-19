@@ -93,13 +93,35 @@ const [ordersLoading, setOrdersLoading] = useState(false);
     setPackages(data || []);
     setPackageMessage("");
   }
+   async function loadOrders() {
+    setOrdersLoading(true);
+    setOrderMessage("Loading orders...");
+
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, user_id, phone, network, bundle_gb, amount, payment_status, delivery_status, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setOrderMessage("Unable to load orders: " + error.message);
+      setOrdersLoading(false);
+      return;
+    }
+
+    setOrders(data || []);
+    setOrderMessage("");
+    setOrdersLoading(false);
+   }
 
   useEffect(() => {
-    if (active === "packages" && !loading) {
+    if (!loading && active === "packages") {
       loadPackages();
     }
-  }, [active, loading]);
 
+    if (!loading && active === "orders") {
+      loadOrders();
+    }
+  }, [active, loading]);
   function resetForm() {
     setEditingId(null);
     setNetwork("MTN");
