@@ -39,6 +39,9 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [packages, setPackages] = useState<Package[]>([]);
+ const [orders, setOrders] = useState<Order[]>([]);
+const [orderMessage, setOrderMessage] = useState("");
+const [ordersLoading, setOrdersLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [network, setNetwork] = useState("MTN");
