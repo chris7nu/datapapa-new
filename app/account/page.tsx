@@ -51,11 +51,26 @@ export default function AccountPage() {
       } else if (profile) {
         setCustomer(profile);
       } else {
-        setCustomer({
-          full_name: user.user_metadata?.full_name || "Customer",
-          phone: user.user_metadata?.phone || "",
-          email: user.email || "",
-        });
+  const newProfile = {
+    user_id: user.id,
+    full_name: user.user_metadata?.full_name || "Customer",
+    phone: user.user_metadata?.phone || "",
+    email: user.email || "",
+  };
+
+  const { error: insertError } = await supabase
+    .from("customers")
+    .insert(newProfile);
+
+  if (insertError) {
+    setMessage("Unable to create customer profile: " + insertError.message);
+  } else {
+    setCustomer({
+      full_name: newProfile.full_name,
+      phone: newProfile.phone,
+      email: newProfile.email,
+    });
+  }
       }
 
       const { data: orderData, error: orderError } = await supabase
