@@ -124,10 +124,43 @@ const [showAnnouncements, setShowAnnouncements] = useState(false);
   return (
     <main style={{ minHeight: "100vh", background: "#f5f6fa", padding: "25px 16px", fontFamily: "Arial, sans-serif", color: "#101827" }}>
       <div style={{ maxWidth: 850, margin: "auto" }}>
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-          <h2>DATAPAPA</h2>
-          <button onClick={logout} style={{ padding: "10px 16px", border: "1px solid #ddd", borderRadius: 8, background: "white" }}>Logout</button>
-        </header>
+        <header style={{
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: 12
+}}>
+  <h2>DATAPAPA</h2>
+
+  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+    <Link
+      href="/checkout"
+      style={{
+        padding: "10px 16px",
+        background: "#111827",
+        color: "white",
+        borderRadius: 8,
+        textDecoration: "none",
+        fontWeight: "bold"
+      }}
+    >
+      Buy Data
+    </Link>
+
+    <button
+      onClick={logout}
+      style={{
+        padding: "10px 16px",
+        border: "1px solid #ddd",
+        borderRadius: 8,
+        background: "white"
+      }}
+    >
+      Logout
+    </button>
+  </div>
+</header>
 
         <section style={{ background: "#101827", color: "white", padding: 25, borderRadius: 14, marginTop: 20 }}>
           <p style={{ color: "#f4c400", margin: 0 }}>CUSTOMER ACCOUNT</p>
