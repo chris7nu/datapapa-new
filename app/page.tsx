@@ -1,10 +1,27 @@
  
+"use client";
+
 import Link from "next/link";
+import { useEffect } from "react";
 
 const whatsappChannel =
   "https://whatsapp.com/channel/0029Vb6PlWg42DcXKDBL1a0D";
 
 export default function Home() {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const referralCode = params.get("ref");
+
+    if (referralCode) {
+      const cleanCode = referralCode.trim().toUpperCase();
+
+      if (/^DP[A-Z0-9]{8}$/.test(cleanCode)) {
+        localStorage.setItem("datapapa_referral_code", cleanCode);
+        document.cookie = `datapapa_referral_code=${cleanCode}; path=/; max-age=2592000; SameSite=Lax; Secure`;
+      }
+    }
+  }, []);
+
   return (
     <main
       style={{
@@ -19,7 +36,6 @@ export default function Home() {
         fontFamily: "Arial, Helvetica, sans-serif",
       }}
     >
-      {/* TOP NAVIGATION */}
       <header
         style={{
           width: "100%",
@@ -66,13 +82,7 @@ export default function Home() {
         </a>
       </header>
 
-      {/* DATAPAPA BRANDING */}
-      <div
-        style={{
-          textAlign: "center",
-          padding: "30px 0 20px",
-        }}
-      >
+      <div style={{ textAlign: "center", padding: "30px 0 20px" }}>
         <img
           src="/datapapa-logo.jpg"
           alt="DATAPAPA Logo"
@@ -99,7 +109,6 @@ export default function Home() {
         </h2>
       </div>
 
-      {/* MAIN CONTENT */}
       <section
         style={{
           flex: 1,
@@ -218,7 +227,6 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* AVAILABLE NETWORKS */}
           <div
             style={{
               marginTop: "30px",
