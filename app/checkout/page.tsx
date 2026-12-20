@@ -128,18 +128,28 @@ export default function CheckoutPage() {
     }
 
     const user = userData.user;
+   const savedReferralCode = localStorage.getItem(
+  "datapapa_referral_code"
+);
+
+const referralCode =
+  savedReferralCode &&
+  /^DP[A-Z0-9]{8}$/.test(savedReferralCode)
+    ? savedReferralCode
+    : null;
 
     const { error } = await supabase.from("orders").insert({
-      user_id: user?.id || null,
-      customer_name: null,
-      phone: cleanPhone,
-      network: selectedPackage.network,
-      bundle_gb: selectedPackage.bundle_gb,
-      amount: selectedPackage.price,
-      payment_status: "pending",
-      delivery_status: "pending",
-      payment_reference: null,
-    });
+  user_id: user?.id || null,
+  customer_name: null,
+  phone: cleanPhone,
+  network: selectedPackage.network,
+  bundle_gb: selectedPackage.bundle_gb,
+  amount: selectedPackage.price,
+  payment_status: "pending",
+  delivery_status: "pending",
+  payment_reference: null,
+  referral_code: referralCode,
+});
 
     if (error) {
       setMessage("We couldn't create your order: " + error.message);
