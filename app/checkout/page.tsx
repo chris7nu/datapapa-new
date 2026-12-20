@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 type Package = {
@@ -12,13 +13,29 @@ type Package = {
   is_active: boolean;
 };
 
+type Tab = "home" | "orders" | "wallet" | "profile";
+
 const networks = [
   { name: "MTN", label: "MTN", color: "#F5C400", text: "#171717" },
   { name: "AT", label: "AirtelTigo", color: "#1976D2", text: "#ffffff" },
   { name: "Telecel", label: "Telecel", color: "#E52435", text: "#ffffff" },
 ];
 
+const navItems: {
+  id: Tab | "buy";
+  label: string;
+  symbol: string;
+}[] = [
+  { id: "home", label: "Home", symbol: "⌂" },
+  { id: "buy", label: "Buy", symbol: "⌁" },
+  { id: "orders", label: "Orders", symbol: "▣" },
+  { id: "wallet", label: "Wallet", symbol: "▤" },
+  { id: "profile", label: "Profile", symbol: "♙" },
+];
+
 export default function CheckoutPage() {
+  const router = useRouter();
+
   const [packages, setPackages] = useState<Package[]>([]);
   const [network, setNetwork] = useState("MTN");
   const [bundleId, setBundleId] = useState("");
@@ -28,10 +45,14 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [message, setMessage] = useState("");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    async function loadPackages() {
-      const { data, error } = await supabase
+    async function initialize() {
+      const { data } = await supabase.auth.getSession();
+      setIsLoggedIn(!!data.session?.user);
+
+      const { data: packageData, error } = await supabase
         .from("packages")
         .select("id, network, bundle_gb, price, is_active")
         .eq("is_active", true)
@@ -40,13 +61,13 @@ export default function CheckoutPage() {
       if (error) {
         setMessage("Unable to load packages. Please refresh.");
       } else {
-        setPackages(data || []);
+        setPackages(packageData || []);
       }
 
       setLoading(false);
     }
 
-    loadPackages();
+    initialize();
   }, []);
 
   const availablePackages = packages.filter(
@@ -142,13 +163,47 @@ export default function CheckoutPage() {
         background: pageBackground,
         color: step === "network" ? "#17191F" : "#FFFFFF",
         fontFamily: "Arial, Helvetica, sans-serif",
-        padding: "25px 18px 45px",
+        padding: "20px 18px 120px",
         boxSizing: "border-box",
         transition: "background 0.25s ease",
       }}
     >
-      <div style={{ maxWidth: 760, margin: "0 auto" }}>
+      <style>{`
+        * { box-sizing: border-box; }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        .dp-checkout-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          z-index: 100;
+          background: #111a2d;
+          border-top: 1px solid rgba(255,255,255,.1);
+          padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          box-shadow: 0 -5px 20px rgba(0,0,0,.12);
+        }
+        .dp-checkout-nav button {
+          border: 0;
+          background: transparent;
+          color: #aeb8ca;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          padding: 5px 1px;
+          font-size: 11px;
+        }
+        .dp-checkout-nav button.active { color: #e7c77f; }
+        .dp-checkout-nav .symbol { font-size: 23px; line-height: 25px; }
+        @media (max-width: 430px) {
+          .dp-checkout-nav button { font-size: 10px; }
+        }
+      `}</style>
 
+      <div style={{ maxWidth: 760, margin: "0 auto" }}>
         {/* HEADER */}
         <header
           style={{
@@ -156,32 +211,47 @@ export default function CheckoutPage() {
             justifyContent: "space-between",
             alignItems: "center",
             gap: 12,
-            marginBottom: 55,
+            marginBottom: 30,
           }}
         >
-          <a
-            href="/"
-            style={{
-              textDecoration: "none",
-              color: step === "network" ? "#17191F" : "#FFFFFF",
-              fontWeight: 900,
-              fontSize: 23,
-              letterSpacing: "-1px",
-            }}
-          >
-            DATA<span style={{ color: "#D6A900" }}>PAPA</span>
-          </a>
+          <div>
+            <div
+              style={{
+                fontSize: 23,
+                fontWeight: 900,
+                letterSpacing: "-1px",
+                color: step === "network" ? "#17191F" : "#FFFFFF",
+              }}
+            >
+              DATA<span style={{ color: "#D6A900" }}>PAPA</span>
+            </div>
+            <div
+              style={{
+                fontSize: 10,
+                letterSpacing: 2,
+                fontWeight: 800,
+                color: step === "network" ? "#A18436" : "#C8A84E",
+              }}
+            >
+              DATA MADE AFFORDABLE
+            </div>
+          </div>
 
-          <span
+          <button
+            onClick={() => router.push(isLoggedIn ? "/account" : "/")}
             style={{
-              fontSize: 10,
-              letterSpacing: 2,
+              border: "1px solid",
+              borderColor: step === "network" ? "#dedbd4" : "#34405f",
+              borderRadius: 30,
+              background: step === "network" ? "white" : "#172147",
+              color: step === "network" ? "#17191F" : "white",
+              padding: "11px 16px",
+              fontSize: 13,
               fontWeight: 800,
-              color: step === "network" ? "#A18436" : "#C8A84E",
             }}
           >
-            DATA MADE AFFORDABLE
-          </span>
+            ← Back
+          </button>
         </header>
 
         {/* NETWORK SELECTION */}
@@ -231,7 +301,6 @@ export default function CheckoutPage() {
                   onClick={() => changeNetwork(item.name)}
                   style={{
                     width: "100%",
-                    boxSizing: "border-box",
                     textAlign: "left",
                     padding: "27px 30px",
                     minHeight: 145,
@@ -239,9 +308,7 @@ export default function CheckoutPage() {
                     borderRadius: 23,
                     background: item.color,
                     color: item.text,
-                    cursor: "pointer",
                     boxShadow: "0 10px 25px rgba(0,0,0,0.07)",
-                    transition: "transform 0.2s ease",
                   }}
                 >
                   <span
@@ -277,8 +344,7 @@ export default function CheckoutPage() {
                 padding: "13px 22px",
                 fontWeight: 800,
                 fontSize: 14,
-                cursor: "pointer",
-                marginBottom: 45,
+                marginBottom: 35,
               }}
             >
               ← Back to all networks
@@ -368,8 +434,7 @@ export default function CheckoutPage() {
                       background: "#151F43",
                       border: "1px solid #2A365F",
                       borderRadius: 24,
-                      padding: "25px",
-                      boxSizing: "border-box",
+                      padding: 25,
                       boxShadow: "0 12px 30px rgba(0,0,0,0.12)",
                     }}
                   >
@@ -455,7 +520,6 @@ export default function CheckoutPage() {
                           padding: "16px 25px",
                           fontSize: 15,
                           fontWeight: 900,
-                          cursor: "pointer",
                         }}
                       >
                         Buy now →
@@ -468,7 +532,10 @@ export default function CheckoutPage() {
           </section>
         )}
 
-        {/* FOOTER */}
+        {message && !showConfirm && (
+          <p style={{ color: "#D9534F", marginTop: 15 }}>{message}</p>
+        )}
+
         <footer
           style={{
             textAlign: "center",
@@ -505,7 +572,6 @@ export default function CheckoutPage() {
               maxWidth: 570,
               maxHeight: "92vh",
               overflowY: "auto",
-              boxSizing: "border-box",
               background: "#FFFFFF",
               color: "#17191F",
               borderRadius: 25,
@@ -528,7 +594,6 @@ export default function CheckoutPage() {
                 background: "#F1F2F4",
                 color: "#555",
                 fontSize: 22,
-                cursor: "pointer",
               }}
             >
               ×
@@ -542,9 +607,8 @@ export default function CheckoutPage() {
                   borderRadius: 18,
                   background: "#FFF7D9",
                   color: "#9C7B12",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  display: "grid",
+                  placeItems: "center",
                   fontSize: 34,
                   fontWeight: 900,
                   margin: "0 auto 20px",
@@ -568,7 +632,6 @@ export default function CheckoutPage() {
               <h2
                 style={{
                   fontSize: "clamp(24px, 5vw, 32px)",
-                  letterSpacing: "-1px",
                   margin: "0 0 28px",
                 }}
               >
@@ -650,7 +713,6 @@ export default function CheckoutPage() {
               disabled={paying}
               style={{
                 width: "100%",
-                boxSizing: "border-box",
                 padding: "17px 16px",
                 border: "1px solid #DDDEE2",
                 borderRadius: 13,
@@ -714,7 +776,6 @@ export default function CheckoutPage() {
                 color: "#171717",
                 fontSize: 15,
                 fontWeight: 900,
-                cursor: paying ? "wait" : "pointer",
                 opacity: paying ? 0.7 : 1,
               }}
             >
@@ -722,6 +783,32 @@ export default function CheckoutPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* REGISTERED CUSTOMER BOTTOM NAVIGATION */}
+      {isLoggedIn && (
+        <nav className="dp-checkout-nav">
+          {navItems.map(item => (
+            <button
+              key={item.id}
+              className={item.id === "buy" ? "active" : ""}
+              onClick={() => {
+                if (item.id === "buy") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                } else {
+                  router.push(
+                    item.id === "home"
+                      ? "/account"
+                      : `/account?tab=${item.id}`
+                  );
+                }
+              }}
+            >
+              <span className="symbol">{item.symbol}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
       )}
     </main>
   );
