@@ -951,74 +951,123 @@ if (!rewardsError) {
         )}
 
         {/* WALLET */}
-        {activeTab === "wallet" && (
-          <section>
-            <p
-              style={{
-                color: "#9b783a",
-                fontSize: 11,
-                letterSpacing: 2,
-                fontWeight: 700,
-              }}
-            >
-              YOUR FUNDS & REWARDS
-            </p>
-            <h1 style={{ fontSize: 27, margin: "5px 0 18px" }}>My Wallet</h1>
+{activeTab === "wallet" && (
+  <section>
+    <p style={{
+      color: "#9b783a",
+      fontSize: 11,
+      letterSpacing: 2,
+      fontWeight: 700,
+    }}>
+      YOUR FUNDS & REWARDS
+    </p>
 
-            <div
-              style={{
-                background:
-                  "linear-gradient(125deg, #111a2d, #283955)",
-                color: "white",
-                borderRadius: 20,
-                padding: 25,
-              }}
-            >
-              <div style={{ color: "#e7c77f", fontSize: 12 }}>
-                DATAPAPA WALLET
-              </div>
-              <div style={{ fontSize: 30, fontWeight: 800, marginTop: 13 }}>
-                GH₵ 0.00
-              </div>
-              <p
-                style={{
-                  color: "#c5ccda",
-                  fontSize: 12,
-                  lineHeight: 1.6,
-                }}
-              >
-                Wallet services are not active yet. No money or rewards have
-                been added to this wallet.
-              </p>
-            </div>
+    <h1 style={{ fontSize: 27, margin: "5px 0 18px" }}>
+      My Wallet
+    </h1>
 
-            <div style={{ ...cardStyle, marginTop: 17 }}>
-              <h3 style={{ marginTop: 0 }}>Coming soon</h3>
-              <div style={{ display: "grid", gap: 15 }}>
-                <div>
-                  <strong>Referral rewards</strong>
-                  <p style={{ color: "#858b96", fontSize: 12 }}>
-                    Earn rewards when people join DATAPAPA through your
-                    referral code.
-                  </p>
-                </div>
-                <div>
-                  <strong>Wallet transactions</strong>
-                  <p style={{ color: "#858b96", fontSize: 12 }}>
-                    View your wallet credits, rewards and transaction history.
-                  </p>
-                </div>
-                <div>
-                  <strong>Wallet payments</strong>
-                  <p style={{ color: "#858b96", fontSize: 12 }}>
-                    Use available wallet funds towards future data purchases.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+    <div style={{
+      background: "linear-gradient(125deg, #111a2d, #283955)",
+      color: "white",
+      borderRadius: 20,
+      padding: 25,
+    }}>
+      <div style={{ color: "#e7c77f", fontSize: 12 }}>
+        DATAPAPA REWARD BALANCE
+      </div>
 
+      <div style={{ fontSize: 32, fontWeight: 800, marginTop: 13 }}>
+        GH₵ {walletBalance.toFixed(2)}
+      </div>
+
+      <p style={{ color: "#c5ccda", fontSize: 12 }}>
+        Earn GH₵1 for every successful first purchase made through your referral.
+      </p>
+    </div>
+
+    <div className="dp-stats" style={{ marginTop: 17 }}>
+      <div className="dp-stat" style={cardStyle}>
+        <div style={{ color: "#858b96", fontSize: 12 }}>
+          Total referrals
+        </div>
+        <div className="dp-stat-number">{referralCount}</div>
+      </div>
+
+      <div className="dp-stat" style={cardStyle}>
+        <div style={{ color: "#858b96", fontSize: 12 }}>
+          Successful
+        </div>
+        <div className="dp-stat-number" style={{ color: "#168452" }}>
+          {successfulReferralCount}
+        </div>
+      </div>
+
+      <div className="dp-stat" style={cardStyle}>
+        <div style={{ color: "#858b96", fontSize: 12 }}>
+          Earned
+        </div>
+        <div className="dp-stat-number">
+          GH₵{walletBalance.toFixed(0)}
+        </div>
+      </div>
+    </div>
+
+    <div style={{ ...cardStyle, marginTop: 17 }}>
+      <h3 style={{ marginTop: 0 }}>Your referral link</h3>
+
+      <p style={{ color: "#858b96", fontSize: 13 }}>
+        Share your link with friends. You earn GH₵1 after their first successful purchase.
+      </p>
+
+      <div style={{
+        background: "#f5f4f0",
+        padding: 13,
+        borderRadius: 9,
+        fontSize: 13,
+        overflowWrap: "anywhere",
+      }}>
+        {customer?.referral_code
+          ? `${window.location.origin}/?ref=${customer.referral_code}`
+          : "Loading referral code..."}
+      </div>
+
+      <button
+        onClick={copyReferralLink}
+        style={{
+          width: "100%",
+          marginTop: 12,
+          padding: 13,
+          border: 0,
+          borderRadius: 10,
+          background: "#172033",
+          color: "white",
+          fontWeight: 700,
+        }}
+      >
+        Copy referral link
+      </button>
+
+      {copyMessage && (
+        <p style={{ fontSize: 12, color: "#147a49" }}>
+          {copyMessage}
+        </p>
+      )}
+    </div>
+
+    <div style={{ ...cardStyle, marginTop: 17 }}>
+      <h3 style={{ marginTop: 0 }}>How rewards work</h3>
+      <p style={{ color: "#777e8b", fontSize: 13, lineHeight: 1.7 }}>
+        1. Share your unique referral link.
+        <br />
+        2. Your friend places their first order.
+        <br />
+        3. Their payment is verified.
+        <br />
+        4. You receive GH₵1 in referral rewards.
+      </p>
+    </div>
+  </section>
+)}
         {/* PROFILE */}
         {activeTab === "profile" && (
           <section>
