@@ -10,6 +10,7 @@ type Customer = {
   full_name: string;
   phone: string;
   email: string;
+  referral_code: string;
 };
 
 type Order = {
@@ -50,6 +51,10 @@ export default function AccountPage() {
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
+ const [referralCount, setReferralCount] = useState(0);
+const [successfulReferralCount, setSuccessfulReferralCount] = useState(0);
+const [walletBalance, setWalletBalance] = useState(0);
+const [copyMessage, setCopyMessage] = useState("");
 
   const [editName, setEditName] = useState("");
   const [editPhone, setEditPhone] = useState("");
@@ -86,7 +91,7 @@ export default function AccountPage() {
 
       const { data: profile, error: profileError } = await supabase
         .from("customers")
-        .select("full_name, phone, email")
+        .select("full_name, phone, email, referral_code")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -104,26 +109,50 @@ export default function AccountPage() {
           email: user.email || "",
         };
 
-        const { error: insertError } = await supabase
+        const { data: insertedProfile, error: insertError } =
+         await supabase
           .from("customers")
-          .insert(newProfile);
+          .insert(newProfile)
+          .select("full_name, phone, email, referral_code")
+          .single();
 
         if (insertError) {
-          setMessage(
-            "Unable to create customer profile: " + insertError.message
-          );
-        } else {
-          const createdProfile = {
-            full_name: newProfile.full_name,
-            phone: newProfile.phone,
-            email: newProfile.email,
-          };
+  setMessage(
+    "Unable to create customer profile: " + insertError.message
+  );
+} else if (insertedProfile) {
+  const createdProfile: Customer = insertedProfile;
 
-          setCustomer(createdProfile);
-          setEditName(createdProfile.full_name);
-          setEditPhone(createdProfile.phone);
-        }
-      }
+  setCustomer(createdProfile);
+  setEditName(createdProfile.full_name);
+  setEditPhone(createdProfile.phone);
+}
+}
+
+const { count: referralsTotal } = await supabase
+  .from("referrals")
+  .select("id", { count: "exact", head: true })
+  .eq("referrer_id", user.id);
+
+setReferralCount(referralsTotal || 0);
+
+const { data: rewardsData, error: rewardsError } = await supabase
+  .from("referral_rewards")
+  .select("amount")
+  .eq("referrer_id", user.id);
+
+if (!rewardsError) {
+  const rewards = rewardsData || [];
+
+  setSuccessfulReferralCount(rewards.length);
+
+  setWalletBalance(
+    rewards.reduce(
+      (total, reward) => total + Number(reward.amount),
+      0
+    )
+  );
+}
 
       const { data: orderData, error: orderError } = await supabase
         .from("orders")
@@ -144,6 +173,22 @@ export default function AccountPage() {
 
     loadAccount();
   }, [router]);
+  async function copyReferralLink() {
+    if (!customer?.referral_code) {
+       setCopyMessage("Your referral code is not available yet.");
+    return;
+  }
+
+  const referralLink =
+    `${window.location.origin}/?ref=${customer.referral_code}`;
+
+  try {
+    await navigator.clipboard.writeText(referralLink);
+    setCopyMessage("Referral link copied successfully!");
+  } catch {
+    setCopyMessage(referralLink);
+  }
+  }
 
   async function logout() {
     await supabase.auth.signOut();
