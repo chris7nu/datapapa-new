@@ -101,67 +101,69 @@ export default function CheckoutPage() {
     setShowConfirm(true);
   }
 
-  async function proceedToPayment() {
-    setMessage("");
+async function proceedToPayment() {
+  setMessage("");
 
-    const cleanPhone = phone.replace(/[\s-]/g, "");
+  const cleanPhone = phone.replace(/[\s-]/g, "");
 
-    if (!selectedPackage) {
-      setMessage("Please select a data bundle.");
-      return;
-    }
-
-    if (!/^(\+233|0)\d{9}$/.test(cleanPhone)) {
-      setMessage("Please enter a valid Ghanaian phone number.");
-      return;
-    }
-
-    setPaying(true);
-
-    const { data: userData, error: userError } =
-      await supabase.auth.getUser();
-
-    if (userError) {
-      setMessage("Unable to verify your account. Please try again.");
-      setPaying(false);
-      return;
-    }
-
-    const user = userData.user;
-   const savedReferralCode = localStorage.getItem(
-  "datapapa_referral_code"
-);
-
-const referralCode =
-  savedReferralCode &&
-  /^DP[A-Z0-9]{8}$/.test(savedReferralCode)
-    ? savedReferralCode
-    : null;
-
-    const { error } = await supabase.from("orders").insert({
-  user_id: user?.id || null,
-  customer_name: null,
-  phone: cleanPhone,
-  network: selectedPackage.network,
-  bundle_gb: selectedPackage.bundle_gb,
-  amount: selectedPackage.price,
-  payment_status: "pending",
-  delivery_status: "pending",
-  payment_reference: null,
-  referral_code: referralCode,
-});
-
-    if (error) {
-      setMessage("We couldn't create your order: " + error.message);
-      setPaying(false);
-      return;
-    }
-
-    const paymentUrl =
-      `https://www.usexharp.io/pay/datapapa-${selectedPackage.bundle_gb}`;
-
-    window.location.assign(paymentUrl);
+  if (!selectedPackage) {
+    setMessage("Please select a data bundle.");
+    return;
   }
+
+  if (!/^(\+233|0)\d{9}$/.test(cleanPhone)) {
+    setMessage("Please enter a valid Ghanaian phone number.");
+    return;
+  }
+
+  setPaying(true);
+
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError) {
+    setMessage("Unable to continue checkout. Please try again.");
+    setPaying(false);
+    return;
+  }
+
+  const user = sessionData.session?.user ?? null;
+
+  const savedReferralCode = localStorage.getItem(
+    "datapapa_referral_code"
+  );
+
+  const referralCode =
+    savedReferralCode &&
+    /^DP[A-Z0-9]{8}$/.test(savedReferralCode)
+      ? savedReferralCode
+      : null;
+
+  const { error } = await supabase.from("orders").insert({
+    user_id: user?.id || null,
+    customer_name: null,
+    phone: cleanPhone,
+    network: selectedPackage.network,
+    bundle_gb: selectedPackage.bundle_gb,
+    amount: selectedPackage.price,
+    payment_status: "pending",
+    delivery_status: "pending",
+    payment_reference: null,
+    referral_code: referralCode,
+  });
+
+  if (error) {
+    setMessage("We couldn't create your order: " + error.message);
+    setPaying(false);
+    return;
+  }
+
+  const paymentUrl =
+    `https://www.usexharp.io/pay/datapapa-${selectedPackage.bundle_gb}`;
+
+  window.location.assign(paymentUrl);
+}
+
 
   const pageBackground =
     step === "network" ? "#F4F5F7" : "#080F2D";
