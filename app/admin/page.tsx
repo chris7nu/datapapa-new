@@ -78,6 +78,12 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [packages, setPackages] = useState<Package[]>([]);
  const [orders, setOrders] = useState<Order[]>([]);
+ const [dashboardStats, setDashboardStats] = useState({
+  totalOrders: 0,
+  totalRevenue: 0,
+  totalCustomers: 0,
+  pendingOrders: 0,
+});
  const [customers, setCustomers] = useState<Customer[]>([]);
  const [referrals, setReferrals] = useState<Referral[]>([]);
 const [referralRewards, setReferralRewards] = useState<ReferralReward[]>([]);
@@ -121,11 +127,45 @@ const [ordersLoading, setOrdersLoading] = useState(false);
 
       setEmail(session.user.email || "");
       setLoading(false);
+     loadDashboardStats();
     }
 
     checkAdmin();
   }, []);
 
+ async function loadDashboardStats() {
+  const [
+    { count: totalOrders, error: ordersError },
+    { data: paidOrders, error: revenueError },
+    { count: totalCustomers, error: customersError },
+    { count: pendingOrders, error: pendingError },
+  ] = await Promise.all([
+    supabase.from("orders").select("id", { count: "exact", head: true }),
+
+    supabase.from("orders").select("amount").eq("payment_status", "paid"),
+
+    supabase.from("customers").select("id", { count: "exact", head: true }),
+
+    supabase.from("orders").select("id", { count: "exact", head: true })
+      .eq("payment_status", "pending"),
+  ]);
+
+  const error = ordersError || revenueError || customersError || pendingError;
+
+  if (error) {
+    setError("Unable to load dashboard statistics: " + error.message);
+    return;
+  }
+
+  setDashboardStats({
+    totalOrders: totalOrders || 0,
+    totalRevenue: (paidOrders || []).reduce(
+      (total, order) => total + Number(order.amount), 0
+    ),
+    totalCustomers: totalCustomers || 0,
+    pendingOrders: pendingOrders || 0,
+  });
+ }
   async function loadPackages() {
     setPackageMessage("Loading packages...");
 
@@ -494,11 +534,11 @@ async function deleteAnnouncement(id: string) {
             <>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 16 }}>
                 {[
-                  ["Total Orders", "—"],
-                  ["Total Revenue", "GH₵ —"],
-                  ["Customers", "—"],
-                  ["Pending Orders", "—"],
-                ].map(([label, value]) => (
+                   ["Total Orders", dashboardStats.totalOrders.toLocaleString()],
+                   ["Total Revenue", `GH₵ ${dashboardStats.totalRevenue.toFixed(2)}`],
+                   ["Customers", dashboardStats.totalCustomers.toLocaleString()],
+                   ["Pending Orders", dashboardStats.pendingOrders.toLocaleString()],
+                   ].map(([label, value]) => (
                   <div key={label} style={{ background: "white", padding: 22, borderRadius: 12, border: "1px solid #e5e7eb" }}>
                     <p style={{ color: "#64748b", fontSize: 13 }}>{label}</p>
                     <h2 style={{ fontSize: 27, margin: "12px 0 0" }}>{value}</h2>
