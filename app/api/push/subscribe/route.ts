@@ -1,34 +1,31 @@
  
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createClient } from "@supabase/supabase-js";
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
+    const authHeader = request.headers.get("Authorization");
 
-    const supabase = createServerClient(
+    if (!authHeader?.startsWith("Bearer ")) {
+      return NextResponse.json(
+        { error: "You must sign in first." },
+        { status: 401 }
+      );
+    }
+
+    const accessToken = authHeader.slice(7);
+
+    const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
       {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(
-            cookiesToSet: Array<{
-              name: string;
-              value: string;
-              options: Parameters<typeof cookieStore.set>[2];
-            }>
-          ) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) => {
-                cookieStore.set(name, value, options);
-              });
-            } catch {
-              // Cookie updates may not be available in this context.
-            }
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+        global: {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
           },
         },
       }
@@ -37,22 +34,22 @@ export async function POST(request: Request) {
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser(accessToken);
 
     if (authError || !user) {
       return NextResponse.json(
-        { error: "You must sign in first." },
+        { error: "Your session is invalid. Please sign in again." },
         { status: 401 }
       );
     }
 
-    const { data: admin } = await supabase
+    const { data: admin, error: adminError } = await supabase
       .from("admin_users")
       .select("user_id")
       .eq("user_id", user.id)
       .maybeSingle();
 
-    if (!admin) {
+    if (adminError || !admin) {
       return NextResponse.json(
         { error: "Admin access required." },
         { status: 403 }
@@ -87,6 +84,7 @@ export async function POST(request: Request) {
 
     if (error) {
       console.error("Subscription save failed:", error.message);
+
       return NextResponse.json(
         { error: "Could not save notification subscription." },
         { status: 500 }
@@ -96,6 +94,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Push subscription error:", error);
+
     return NextResponse.json(
       { error: "Something went wrong." },
       { status: 500 }
