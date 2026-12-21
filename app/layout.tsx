@@ -23,7 +23,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+  {children}
+  <script
+    dangerouslySetInnerHTML={{
+      __html: `
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", () => {
+            navigator.serviceWorker.register("/sw.js")
+              .catch((error) => console.error("Service Worker:", error));
+          });
+        }
+      `,
+    }}
+  />
+</body>
     </html>
   );
 }
