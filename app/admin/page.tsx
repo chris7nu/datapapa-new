@@ -9,6 +9,7 @@ const sections = [
   { id: "packages", label: "Data Packages", icon: "▤" },
   { id: "orders", label: "Orders", icon: "🛒" },
   { id: "customers", label: "Customers", icon: "♙" },
+  { id: "referrals", label: "Referral Management", icon: "🎁" },
   { id: "announcements", label: "Announcements", icon: "📢" },
   { id: "settings", label: "Website Settings", icon: "⚙" },
 ];
@@ -52,6 +53,23 @@ type Customer = {
   email: string;
   created_at: string;
 };
+type Referral = {
+  id: string;
+  referrer_id: string;
+  referred_user_id: string | null;
+  referral_code: string;
+  referred_phone: string | null;
+  created_at: string;
+};
+
+type ReferralReward = {
+  id: string;
+  referral_id: string;
+  referrer_id: string;
+  order_id: string;
+  amount: number;
+  created_at: string;
+};
 
 export default function AdminPage() {
   const [active, setActive] = useState("overview");
@@ -61,6 +79,11 @@ export default function AdminPage() {
   const [packages, setPackages] = useState<Package[]>([]);
  const [orders, setOrders] = useState<Order[]>([]);
  const [customers, setCustomers] = useState<Customer[]>([]);
+ const [referrals, setReferrals] = useState<Referral[]>([]);
+const [referralRewards, setReferralRewards] = useState<ReferralReward[]>([]);
+const [referralMessage, setReferralMessage] = useState("");
+const [referralsLoading, setReferralsLoading] = useState(false);
+ const [referralCustomers, setReferralCustomers] = useState<Customer[]>([]);
 const [customerMessage, setCustomerMessage] = useState("");
 const [customersLoading, setCustomersLoading] = useState(false);
  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -158,6 +181,48 @@ const [ordersLoading, setOrdersLoading] = useState(false);
     setCustomerMessage("");
     setCustomersLoading(false);
    }
+ async function loadReferrals() {
+  setReferralsLoading(true);
+  setReferralMessage("Loading referral records...");
+
+  const { data: referralData, error: referralError } = await supabase
+    .from("referrals")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (referralError) {
+    setReferralMessage("Unable to load referrals: " + referralError.message);
+    setReferralsLoading(false);
+    return;
+  }
+
+  const { data: rewardsData, error: rewardsError } = await supabase
+    .from("referral_rewards")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (rewardsError) {
+    setReferralMessage("Unable to load rewards: " + rewardsError.message);
+    setReferralsLoading(false);
+    return;
+  }
+
+  const { data: customerData, error: customerError } = await supabase
+    .from("customers")
+    .select("id, user_id, full_name, phone, email, created_at");
+
+  if (customerError) {
+    setReferralMessage("Unable to load customer details: " + customerError.message);
+    setReferralsLoading(false);
+    return;
+  }
+
+  setReferrals(referralData || []);
+  setReferralRewards(rewardsData || []);
+  setReferralCustomers(customerData || []);
+  setReferralMessage("");
+  setReferralsLoading(false);
+ }
  async function loadAnnouncements() {
   setAnnouncementsLoading(true);
   setAnnouncementMessage("Loading announcements...");
@@ -192,6 +257,9 @@ const [ordersLoading, setOrdersLoading] = useState(false);
   }
    if (!loading && active === "announcements") {
   loadAnnouncements();
+   }
+   if (!loading && active === "referrals") {
+  loadReferrals();
    }
 }, [active, loading]);
   function resetForm() {
@@ -552,6 +620,111 @@ async function deleteAnnouncement(id: string) {
               ))}
             </div>
           )}
+         
+{active === "referrals" && (
+  <div>
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
+      gap: 14,
+      marginBottom: 22,
+    }}>
+      <div style={{ background: "white", padding: 20, borderRadius: 12 }}>
+        <p style={{ color: "#64748b" }}>Total Referrals</p>
+        <h2>{referrals.length}</h2>
+      </div>
+
+      <div style={{ background: "white", padding: 20, borderRadius: 12 }}>
+        <p style={{ color: "#64748b" }}>Successful Referrals</p>
+        <h2>{referralRewards.length}</h2>
+      </div>
+
+      <div style={{ background: "white", padding: 20, borderRadius: 12 }}>
+        <p style={{ color: "#64748b" }}>Total Rewards Earned</p>
+        <h2>
+          GH₵ {referralRewards.reduce(
+            (total, reward) => total + Number(reward.amount), 0
+          ).toFixed(2)}
+        </h2>
+      </div>
+    </div>
+
+    <button
+      onClick={loadReferrals}
+      style={{
+        padding: "11px 18px",
+        background: "#111827",
+        color: "white",
+        border: 0,
+        borderRadius: 8,
+        marginBottom: 18,
+      }}
+    >
+      Refresh Referrals
+    </button>
+
+    {referralMessage && (
+      <p style={{ background: "white", padding: 12, borderRadius: 8 }}>
+        {referralMessage}
+      </p>
+    )}
+
+    {referralsLoading && <p>Loading referral records...</p>}
+
+    {!referralsLoading && referrals.length === 0 && (
+      <p>No referral records found yet.</p>
+    )}
+
+    {referrals.map((referral) => {
+      const referrer = referralCustomers.find(
+        (customer) => customer.user_id === referral.referrer_id
+      );
+
+      const reward = referralRewards.find(
+        (item) => item.referral_id === referral.id
+      );
+
+      return (
+        <div
+          key={referral.id}
+          style={{
+            background: "white",
+            padding: 20,
+            borderRadius: 12,
+            border: "1px solid #e5e7eb",
+            marginBottom: 14,
+          }}
+        >
+          <h3>{referrer?.full_name || "Referrer not found"}</h3>
+
+          <p>Referrer phone: {referrer?.phone || "Unavailable"}</p>
+          <p>Referral code: <strong>{referral.referral_code}</strong></p>
+          <p>Referred customer phone: {referral.referred_phone || "Unavailable"}</p>
+
+          <p>
+            Date: {new Date(referral.created_at).toLocaleString()}
+          </p>
+
+          <p style={{
+            color: reward ? "#15803d" : "#b45309",
+            fontWeight: "bold",
+          }}>
+            {reward
+              ? `Successful — GH₵ ${Number(reward.amount).toFixed(2)} earned`
+              : "Awaiting first successful purchase"}
+          </p>
+
+          {reward && (
+            <p style={{ fontSize: 12, color: "#64748b" }}>
+              Reward date: {new Date(reward.created_at).toLocaleString()}
+            </p>
+          )}
+        </div>
+      );
+    })}
+  </div>
+)}
+
             {active === "announcements" && (
             <div>
               <div style={{ background: "white", padding: 20, borderRadius: 12, border: "1px solid #e5e7eb", marginBottom: 22 }}>
@@ -620,7 +793,13 @@ async function deleteAnnouncement(id: string) {
               ))}
             </div>
           )}
-          {active !== "overview" && active !== "packages" && active !== "orders" && active !== "customers" && active !== "announcements" && active !== "settings" && (
+          {active !== "overview" &&
+ active !== "packages" &&
+ active !== "orders" &&
+ active !== "customers" &&
+ active !== "referrals" &&
+ active !== "announcements" &&
+ active !== "settings" && (
             <div style={{ background: "white", padding: 25, borderRadius: 12, border: "1px solid #e5e7eb" }}>
               <h3>{current?.label}</h3>
               <p style={{ color: "#64748b", marginTop: 12 }}>
