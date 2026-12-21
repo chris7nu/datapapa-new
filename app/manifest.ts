@@ -10,5 +10,13 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#F5F0E7",
     theme_color: "#D8C18D",
     orientation: "portrait",
+    icons: [
+      {
+        src: "/datapapa-app-icon.png",
+        sizes: "any",
+        type: "image/png",
+        purpose: "any maskable",
+      },
+    ],
   };
 }
