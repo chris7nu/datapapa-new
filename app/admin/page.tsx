@@ -459,8 +459,8 @@ async function deleteAnnouncement(id: string) {
         </button>
       </header>
 
-      <div style={{ display: "flex", minHeight: "calc(100vh - 75px)", flexWrap: "wrap" }}>
-        <aside style={{ background: "#fff", width: 230, padding: 18, borderRight: "1px solid #e5e7eb" }}>
+      <div className="admin-layout" style={{ display: "flex", minHeight: "calc(100vh - 75px)" }}>
+        <aside className="admin-sidebar" style={{ background: "#fff", width: 230, padding: 18, borderRight: "1px solid #e5e7eb" }}>
           <p style={{ color: "#64748b", fontSize: 12, fontWeight: "bold" }}>MAIN MENU</p>
           {sections.map((section) => (
             <button
@@ -485,7 +485,7 @@ async function deleteAnnouncement(id: string) {
           ))}
         </aside>
 
-        <main style={{ flex: 1, minWidth: 280, padding: 26 }}>
+        <main className="admin-main" style={{ flex: 1, minWidth: 280, padding: 26 }}>
           <p style={{ color: "#64748b", fontSize: 13 }}>DATAPAPA / {current?.label}</p>
           <h1 style={{ fontSize: 27, marginBottom: 8 }}>{current?.label}</h1>
           <p style={{ color: "#64748b", marginBottom: 28 }}>Welcome back, Administrator.</p>
