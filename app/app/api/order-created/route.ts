@@ -1,18 +1,18 @@
-
+ 
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
 
 export async function POST(request: Request) {
   try {
-    const { orderId } = await request.json();
+    const { notificationToken } = await request.json();
 
     if (
-      typeof orderId !== "string" ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)
+      typeof notificationToken !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(notificationToken)
     ) {
       return NextResponse.json(
-        { error: "Invalid order ID." },
+        { error: "Invalid notification token." },
         { status: 400 }
       );
     }
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     const { data: order, error: orderError } = await supabase
       .from("orders")
       .select("id, created_at, network, bundle_gb, amount, phone")
-      .eq("id", orderId)
+      .eq("notification_token", notificationToken)
       .single();
 
     if (orderError || !order) {
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
 
     const { error: logError } = await supabase
       .from("admin_push_notification_logs")
-      .insert({ order_id: orderId });
+      .insert({ order_id: order.id });
 
     if (logError) {
       if (logError.code === "23505") {
@@ -140,7 +140,7 @@ export async function POST(request: Request) {
       await supabase
         .from("admin_push_notification_logs")
         .delete()
-        .eq("order_id", orderId);
+        .eq("order_id", order.id);
 
       return NextResponse.json(
         { error: "Notification could not be delivered." },
