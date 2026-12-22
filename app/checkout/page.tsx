@@ -101,6 +101,7 @@ export default function CheckoutPage() {
     setShowConfirm(true);
   }
 
+ 
 async function proceedToPayment() {
   setMessage("");
 
@@ -139,6 +140,8 @@ async function proceedToPayment() {
       ? savedReferralCode
       : null;
 
+  const notificationToken = crypto.randomUUID();
+
   const { error } = await supabase.from("orders").insert({
     user_id: user?.id || null,
     customer_name: null,
@@ -150,6 +153,7 @@ async function proceedToPayment() {
     delivery_status: "pending",
     payment_reference: null,
     referral_code: referralCode,
+    notification_token: notificationToken,
   });
 
   if (error) {
@@ -158,12 +162,26 @@ async function proceedToPayment() {
     return;
   }
 
+  try {
+    await fetch("/api/order-created", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ notificationToken }),
+    });
+  } catch (notificationError) {
+    console.error(
+      "Order notification request failed:",
+      notificationError
+    );
+  }
+
   const paymentUrl =
     `https://www.usexharp.io/pay/datapapa-${selectedPackage.bundle_gb}`;
 
   window.location.assign(paymentUrl);
 }
-
 
   const pageBackground =
     step === "network" ? "#F4F5F7" : "#080F2D";

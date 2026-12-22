@@ -71,6 +71,15 @@ type ReferralReward = {
   created_at: string;
 };
 
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const rawData = window.atob(base64);
+  return Uint8Array.from(rawData, (char) => char.charCodeAt(0));
+}
 export default function AdminPage() {
   const [active, setActive] = useState("overview");
   const [email, setEmail] = useState("");
@@ -103,6 +112,8 @@ const [ordersLoading, setOrdersLoading] = useState(false);
   const [bundle, setBundle] = useState("");
   const [price, setPrice] = useState("");
   const [packageMessage, setPackageMessage] = useState("");
+ const [pushMessage, setPushMessage] = useState("");
+const [pushLoading, setPushLoading] = useState(false);
 
   useEffect(() => {
     async function checkAdmin() {
@@ -471,6 +482,77 @@ async function deleteAnnouncement(id: string) {
     setPackageMessage("Package deleted.");
     await loadPackages();
   }
+ async function enablePushNotifications() {
+  setPushLoading(true);
+  setPushMessage("");
+
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      throw new Error("Push notifications are not supported on this device.");
+    }
+
+    if (!("Notification" in window)) {
+      throw new Error("Notifications are not supported by this browser.");
+    }
+
+    const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+
+    if (!publicKey) {
+      throw new Error("Push notification public key is missing.");
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error("Please allow notifications in your browser settings.");
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      const applicationServerKey = urlBase64ToUint8Array(publicKey);
+
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: applicationServerKey as BufferSource,
+      });
+    }
+
+    const {
+  data: { session },
+  error: sessionError,
+} = await supabase.auth.getSession();
+
+if (sessionError || !session?.access_token) {
+  throw new Error("Please sign in again.");
+}
+
+const response = await fetch("/api/push/subscribe", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${session.access_token}`,
+  },
+  body: JSON.stringify(subscription),
+});
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Unable to save subscription.");
+    }
+
+    setPushMessage("Notifications successfully enabled on this device.");
+  } catch (error) {
+    setPushMessage(
+      error instanceof Error ? error.message : "Something went wrong."
+    );
+  } finally {
+    setPushLoading(false);
+  }
+ }
 
   async function logout() {
     await supabase.auth.signOut();
@@ -847,6 +929,47 @@ async function deleteAnnouncement(id: string) {
               </p>
             </div>
           )}
+         {active === "settings" && (
+  <div
+    style={{
+      background: "white",
+      padding: 22,
+      borderRadius: 12,
+      border: "1px solid #e5e7eb",
+      maxWidth: 600,
+    }}
+  >
+    <h3>Admin Notifications</h3>
+
+    <p style={{ color: "#64748b", lineHeight: 1.6 }}>
+      Enable push notifications on this device to receive DATAPAPA
+      administrator alerts.
+    </p>
+
+    <button
+      onClick={enablePushNotifications}
+      disabled={pushLoading}
+      style={{
+        background: "#111827",
+        color: "white",
+        border: 0,
+        padding: "13px 18px",
+        borderRadius: 8,
+        width: "100%",
+        fontWeight: "bold",
+        opacity: pushLoading ? 0.6 : 1,
+      }}
+    >
+      {pushLoading ? "Enabling..." : "Enable Push Notifications"}
+    </button>
+
+    {pushMessage && (
+      <p style={{ marginTop: 15, overflowWrap: "anywhere" }}>
+        {pushMessage}
+      </p>
+    )}
+  </div>
+)}
           {active === "orders" && (
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
