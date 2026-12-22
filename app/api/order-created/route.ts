@@ -44,6 +44,10 @@ export async function POST(request: Request) {
       .select("id, created_at, network, bundle_gb, amount, phone")
       .eq("notification_token", notificationToken)
       .single();
+    console.log("DATAPAPA ORDER LOOKUP", {
+  found: Boolean(order),
+  error: orderError?.message ?? null,
+});
 
     if (orderError || !order) {
       return NextResponse.json(
@@ -66,6 +70,10 @@ export async function POST(request: Request) {
       await supabase
         .from("admin_push_subscriptions")
         .select("id, endpoint, p256dh_key, auth_key");
+    console.log("DATAPAPA SUBSCRIPTION LOOKUP", {
+  count: subscriptions?.length ?? 0,
+  error: subscriptionError?.message ?? null,
+});
 
     if (subscriptionError) {
       return NextResponse.json(
@@ -153,7 +161,8 @@ export async function POST(request: Request) {
       success: true,
       sent: successful,
     });
-  } catch {
+   } catch (error) {
+    console.error("DATAPAPA ORDER NOTIFICATION ERROR", error);
     return NextResponse.json(
       { error: "Unable to process order notification." },
       { status: 500 }
